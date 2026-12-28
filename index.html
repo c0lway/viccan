@@ -257,10 +257,19 @@
         <!-- ===================================================== -->
         <main id="student-view" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-6">
 
+            <!-- Aviso si la cuenta está pausada -->
+            <div id="student-paused-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-sm text-amber-950 flex items-center gap-3">
+                <span class="text-xl">⏸️</span>
+                <div>
+                    <p class="font-bold">Tu cuenta está en pausa temporal para subir nuevos videos.</p>
+                    <p class="text-xs text-amber-800">Puedes seguir consultando tus ejercicios, tu historial y las retroalimentaciones anteriores.</p>
+                </div>
+            </div>
+
             <!-- Pestañas principales del Alumno: Ejercicios vs Dashboard -->
             <section class="bg-white border border-stone-200 rounded-2xl p-2 shadow-sm flex flex-wrap gap-2">
                 <button onclick="setStudentTab('exercises')" id="student-nav-exercises" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold bg-teal-700 text-white transition">
-                    🏋️ Rutina de Ejercicios (10)
+                    🏋️ Rutina de Ejercicios
                 </button>
                 <button onclick="setStudentTab('dashboard')" id="student-nav-dashboard" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
                     📊 Mi Dashboard de Progreso
@@ -304,17 +313,18 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Temporizador</span>
-                            <span class="text-xs text-stone-400">Sesiones cortas</span>
+                            <span id="timer-streak-badge" class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">🔥 Racha: 0 días</span>
                         </div>
                         <div class="text-center my-2">
                             <div id="timer-display" class="text-4xl font-extrabold text-stone-800 tabular-nums tracking-tight">03:00</div>
-                            <p class="text-xs text-stone-500 mt-1">Ideal: 3 a 5 min para mantener su motivación</p>
+                            <p class="text-xs text-stone-500 mt-1">Al terminar se suma a tu racha semanal</p>
                         </div>
                     </div>
                     <div class="space-y-2 mt-3">
                         <div class="flex gap-2 justify-center">
                             <button onclick="setTimer(180)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition">3 min</button>
                             <button onclick="setTimer(300)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition">5 min</button>
+                            <button onclick="logManualTrainingSession()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition" title="Registrar sesión practicada hoy">✓ Registrar hoy</button>
                         </div>
                         <div class="flex gap-2">
                             <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition">
@@ -328,17 +338,46 @@
                 </div>
             </section>
 
-            <!-- Barra de Datos del Alumno y Filtros -->
+            <!-- Barra de Datos del Alumno, Ficha Canina y Filtros -->
             <section class="space-y-4">
-                <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                    <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider shrink-0 sm:w-32">
-                        Tus datos:
+                <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                        <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider shrink-0 sm:w-32">
+                            Tus datos:
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                            <input type="text" id="student-name" placeholder="Tu nombre (ej. Ana)" onchange="saveProfile()" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                            <input type="text" id="dog-name" placeholder="Nombre de tu perro (ej. Max)" onchange="saveProfile()" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
-                        <input type="text" id="student-name" placeholder="Tu nombre (ej. Ana)" onchange="saveProfile()" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
-                        <input type="text" id="dog-name" placeholder="Nombre de tu perro (ej. Max)" onchange="saveProfile()" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
-                    </div>
+
+                    <details class="border-t border-stone-100 pt-2.5">
+                        <summary class="cursor-pointer text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center justify-between">
+                            <span>🐶 Ficha de tu perro (edad, raza, motivación y objetivo)</span>
+                            <span class="text-stone-400 font-normal">Ayuda al entrenador a guiarte mejor</span>
+                        </summary>
+                        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            <input type="text" id="dog-age" placeholder="Edad (ej. 8 meses)" class="px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <input type="text" id="dog-breed" placeholder="Raza (ej. Mestizo / Labrador)" class="px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <select id="dog-size" class="px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="">Tamaño...</option>
+                                <option value="Pequeño">Pequeño (&lt; 10 kg)</option>
+                                <option value="Mediano">Mediano (10-25 kg)</option>
+                                <option value="Grande">Grande (&gt; 25 kg)</option>
+                            </select>
+                            <input type="text" id="dog-motivation" placeholder="Premio favorito (ej. salchicha, pelota)" class="px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div class="mt-2.5 flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="dog-goal" placeholder="Objetivo principal (ej. calma cuando llegan visitas, paseo sin jalar...)" class="flex-1 px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <button type="button" onclick="saveProfile(true)" class="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition shrink-0">
+                                💾 Guardar ficha
+                            </button>
+                        </div>
+                    </details>
                 </div>
+
+                <!-- Filtro por Módulo / Semana -->
+                <div class="flex flex-wrap items-center gap-2" id="module-filters"></div>
 
                 <!-- Botones de Filtro por Categoría -->
                 <div class="flex flex-wrap items-center gap-2" id="category-filters">
@@ -409,8 +448,8 @@
                     <button onclick="setAdminSection('students')" id="admin-nav-students" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
                         👥 Alumnos registrados
                     </button>
-                    <button onclick="setAdminSection('demos')" id="admin-nav-demos" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
-                        🎥 Videos Demo
+                    <button onclick="setAdminSection('exercises')" id="admin-nav-exercises" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                        📚 Ejercicios y Módulos
                     </button>
                     <button onclick="setAdminSection('settings')" id="admin-nav-settings" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
                         ⚙️ Google Drive y Respaldo
@@ -421,7 +460,10 @@
             <!-- Sub-sección 1: Videos y Retroalimentación -->
             <section id="admin-section-videos" class="space-y-4">
                 <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                    <div class="flex flex-wrap gap-2">
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <button onclick="toggleAdminQueueMode()" id="btn-toggle-queue" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-900 hover:bg-stone-800 text-white transition shadow-sm">
+                            ⚡ Cola de Revisión (1 a 1)
+                        </button>
                         <button onclick="setAdminVideoFilter('pending')" data-vfilter="pending" class="admin-vfilter px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-white transition">
                             ⏳ Pendientes
                         </button>
@@ -438,6 +480,8 @@
                     <input type="text" id="admin-search" oninput="renderAdminVideos()" placeholder="Buscar por alumno, perro o ejercicio..." class="px-4 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 sm:w-72">
                 </div>
 
+                <div id="admin-queue-container" class="hidden space-y-4"></div>
+
                 <div id="admin-videos-list" class="space-y-4">
                     <!-- Tarjetas de videos para retroalimentación -->
                 </div>
@@ -453,19 +497,34 @@
                 </div>
             </section>
 
-            <!-- Sub-sección 3: Videos Demostrativos de Ejercicios -->
-            <section id="admin-section-demos" class="hidden space-y-4">
-                <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-2">
-                    <h3 class="text-lg font-extrabold text-stone-800">🎥 Videos Demostrativos del Entrenador</h3>
-                    <p class="text-sm text-stone-600">
-                        Pega el enlace de YouTube, Google Drive o MP4 de cada ejercicio para que tus alumnos vean cómo ejecutarlo correctamente antes de grabar su video.
-                    </p>
-                </div>
-                <div id="admin-demos-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-                <div class="flex justify-end">
-                    <button type="button" id="btn-save-demos" onclick="saveAdminDemoVideos()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition shadow-sm">
-                        💾 Guardar videos demostrativos
+            <!-- Sub-sección 3: Gestor de Ejercicios, Módulos y Videos Demo -->
+            <section id="admin-section-exercises" class="hidden space-y-5">
+                <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-stone-800">📚 Gestor de Ejercicios, Módulos y Videos Demo</h3>
+                        <p class="text-sm text-stone-600">
+                            Crea nuevos ejercicios, organízalos por semana o módulo y agrega tus videos demostrativos sin editar código.
+                        </p>
+                    </div>
+                    <button type="button" onclick="openExerciseEditor(null)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition shadow-sm">
+                        ➕ Nuevo ejercicio
                     </button>
+                </div>
+
+                <div id="admin-exercises-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                <!-- Plantillas / Chips de Respuestas Rápidas -->
+                <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-3">
+                    <h4 class="font-extrabold text-stone-800 text-base">⚡ Chips de Respuestas Rápidas (para Cola de Revisión)</h4>
+                    <p class="text-xs sm:text-sm text-stone-600">
+                        Escribe una frase por línea. Podrás insertarlas con un toque al calificar videos.
+                    </p>
+                    <textarea id="admin-quick-templates-input" rows="5" class="w-full p-3 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                    <div class="flex justify-end">
+                        <button type="button" id="btn-save-templates" onclick="saveAdminQuickTemplates()" class="bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition">
+                            💾 Guardar respuestas rápidas
+                        </button>
+                    </div>
                 </div>
             </section>
 
@@ -624,6 +683,83 @@
         </form>
     </div>
 
+    <!-- Modal Editor de Ejercicio (Crear / Editar desde Admin) -->
+    <div id="exercise-editor-modal" onclick="if (event.target === this) closeExerciseEditor()" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <form onsubmit="saveAdminExerciseForm(event)" class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                <h3 id="ex-editor-heading" class="text-lg font-extrabold text-stone-800">Editar Ejercicio</h3>
+                <button type="button" onclick="closeExerciseEditor()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
+            </div>
+            <input type="hidden" id="ex-edit-id">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Título del ejercicio</label>
+                    <input type="text" id="ex-edit-title" required placeholder="ej. Target de Mano" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Módulo / Semana</label>
+                    <input type="text" id="ex-edit-module" list="ex-modules-datalist" required placeholder="ej. Semana 1: Fundamentos" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                    <datalist id="ex-modules-datalist"></datalist>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Categoría</label>
+                    <select id="ex-edit-category" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                        <option value="Obediencia Básica">Obediencia Básica</option>
+                        <option value="Autocontrol y Calma">Autocontrol y Calma</option>
+                        <option value="Olfato y Mente">Olfato y Mente</option>
+                        <option value="Trucos y Cuerpo">Trucos y Cuerpo</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Nivel</label>
+                    <select id="ex-edit-level" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                        <option value="Principiante">Principiante</option>
+                        <option value="Intermedio">Intermedio</option>
+                        <option value="Avanzado">Avanzado</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Duración</label>
+                        <input type="text" id="ex-edit-duration" value="5 min" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Orden</label>
+                        <input type="number" id="ex-edit-order" min="1" value="1" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                    </div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Materiales</label>
+                    <input type="text" id="ex-edit-materials" placeholder="ej. Premios pequeños y suaves" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Objetivo</label>
+                    <textarea id="ex-edit-objective" rows="2" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Paso a paso (1 paso por línea)</label>
+                    <textarea id="ex-edit-steps" rows="4" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">¿Qué mostrar en el video?</label>
+                    <textarea id="ex-edit-videotip" rows="2" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-stone-500 mb-1">Enlace Video Demo del Entrenador (opcional)</label>
+                    <input type="url" id="ex-edit-demo" placeholder="https://youtube.com/... o Google Drive" class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl">
+                </div>
+                <label class="sm:col-span-2 inline-flex items-center gap-2 text-sm font-semibold text-stone-700">
+                    <input type="checkbox" id="ex-edit-active" checked class="w-4 h-4 rounded text-teal-600">
+                    <span>Ejercicio activo (visible para los alumnos)</span>
+                </label>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="button" onclick="closeExerciseEditor()" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold py-2.5 px-4 rounded-xl transition">Cancelar</button>
+                <button type="submit" id="btn-save-exercise" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl transition">💾 Guardar ejercicio</button>
+            </div>
+        </form>
+    </div>
+
     <script>
         /**
          * =========================================================================
@@ -652,15 +788,28 @@
         const LS_SUBMISSIONS_KEY = 'viccan_submissions_v1';
         const LS_SESSION_KEY = 'viccan_session_v1';
         const LS_DEMO_VIDEOS_KEY = 'viccan_demo_videos_v1';
+        const LS_EXERCISES_KEY = 'viccan_exercises_v1';
+        const LS_QUICK_TEMPLATES_KEY = 'viccan_quick_templates_v1';
         const LS_OVERRIDE_SCRIPT_URL = 'viccan_apps_script_url';
         const LS_OVERRIDE_GOOGLE_CLIENT_ID = 'viccan_google_client_id';
 
+        const DEFAULT_QUICK_TEMPLATES = [
+            '✨ Excelente timing al marcar con "¡Bien!".',
+            '🍖 Entrega el premio justo en la posición deseada.',
+            '⏱️ Haz sesiones más cortas (2-3 min) para mantener su motivación.',
+            '🔇 Reduce distracciones antes de aumentar la dificultad.',
+            '👀 Espera el contacto visual en silencio, sin repetir la señal.',
+            '🏆 ¡Listo! Pueden avanzar al siguiente nivel.'
+        ];
+
         /**
-         * Base de datos de ejercicios de entrenamiento canino en casa.
+         * Catálogo base de ejercicios (respaldo cuando aún no hay ejercicios personalizados).
          */
-        const exercises = [
+        const DEFAULT_EXERCISES = [
             {
                 id: 'ex-1',
+                moduleName: 'Semana 1: Fundamentos',
+                orderIndex: 1,
                 title: 'Target de Mano ("Toca")',
                 category: 'Obediencia Básica',
                 level: 'Principiante',
@@ -672,10 +821,14 @@
                     'En cuanto la huela o la toque por curiosidad, marca con "¡Bien!" (o clicker) y dale un premio con la otra mano.',
                     'Repite 5 veces y luego empieza a mover la mano ligeramente a los lados para que tenga que dar un paso para tocarla.'
                 ],
-                videoTip: 'Graba 4 o 5 repeticiones seguidas cambiando tu mano de posición (izquierda, derecha, abajo) para ver su entusiasmo y tu tiempo de respuesta al premiar.'
+                videoTip: 'Graba 4 o 5 repeticiones seguidas cambiando tu mano de posición (izquierda, derecha, abajo) para ver su entusiasmo y tu tiempo de respuesta al premiar.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-2',
+                moduleName: 'Semana 1: Fundamentos',
+                orderIndex: 2,
                 title: 'Contacto Visual ("Mírame")',
                 category: 'Obediencia Básica',
                 level: 'Principiante',
@@ -687,10 +840,14 @@
                     'Espera en silencio. Al principio tu perro mirará tu mano; ten paciencia.',
                     'En el instante exacto en que desvíe la mirada de tu mano hacia tus ojos, di "¡Bien!" y prémialo.'
                 ],
-                videoTip: 'Coloca el celular de frente o en diagonal para que pueda ver claramente cuándo tu perro te mira a los ojos y qué tan rápido entregas el premio.'
+                videoTip: 'Coloca el celular de frente o en diagonal para que pueda ver claramente cuándo tu perro te mira a los ojos y qué tan rápido entregas el premio.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-3',
+                moduleName: 'Semana 2: Calma y Autocontrol',
+                orderIndex: 3,
                 title: 'Ir a su Cama o Tapete ("A tu lugar")',
                 category: 'Autocontrol y Calma',
                 level: 'Principiante',
@@ -702,10 +859,14 @@
                     'Pídele que se eche y entrega varios premios seguidos entre sus patas delanteras para fomentar la calma.',
                     'Di la palabra de liberación (ej. "¡Libre!") y lanza un premio fuera del tapete para reiniciar el juego.'
                 ],
-                videoTip: 'Graba el ciclo completo dos veces: desde que lo mandas al tapete, cómo se acomoda, una breve pausa de 5 segundos y la liberación.'
+                videoTip: 'Graba el ciclo completo dos veces: desde que lo mandas al tapete, cómo se acomoda, una breve pausa de 5 segundos y la liberación.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-4',
+                moduleName: 'Semana 2: Calma y Autocontrol',
+                orderIndex: 4,
                 title: 'Juego del "Déjalo" (Autocontrol)',
                 category: 'Autocontrol y Calma',
                 level: 'Intermedio',
@@ -717,10 +878,14 @@
                     'En cuanto retire la nariz hacia atrás (aunque sea 1 centímetro), marca "¡Bien!" y dale un premio con tu OTRA mano.',
                     'Si ya domina el puño cerrado, intenta abrir la palma lentamente y ciérrala solo si intenta tomarlo.'
                 ],
-                videoTip: 'Graba de cerca tus manos y la cara de tu perro para observar su lenguaje corporal y el momento en que decide apartarse.'
+                videoTip: 'Graba de cerca tus manos y la cara de tu perro para observar su lenguaje corporal y el momento en que decide apartarse.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-5',
+                moduleName: 'Semana 3: Mente y Olfato',
+                orderIndex: 5,
                 title: 'Búsqueda de Premios (Olfato libre)',
                 category: 'Olfato y Mente',
                 level: 'Principiante',
@@ -732,10 +897,14 @@
                     'Esconde premios en lugares fáciles y a su altura (junto a patas de sillas, sobre una toalla arrugada, en esquinas).',
                     'Libéralo con la señal "¡Busca!" y déjalo olfatear sin darle pistas ni apresurarlo.'
                 ],
-                videoTip: 'Graba 30-45 segundos mientras busca activamente. Quiero ver si usa la nariz con calma o si te mira pidiendo ayuda.'
+                videoTip: 'Graba 30-45 segundos mientras busca activamente. Quiero ver si usa la nariz con calma o si te mira pidiendo ayuda.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-6',
+                moduleName: 'Semana 3: Mente y Olfato',
+                orderIndex: 6,
                 title: 'El Juego de los Vasos (Trilero)',
                 category: 'Olfato y Mente',
                 level: 'Principiante',
@@ -747,10 +916,14 @@
                     'Cuando entienda cómo volcar un vaso, coloca 3 vasos boca abajo y esconde el premio solo en uno.',
                     'Déjalo olfatear y elegir. ¡Celébralo mucho cuando acierte!'
                 ],
-                videoTip: 'Graba 2 o 3 rondas donde él tenga que elegir entre los 3 vasos para ver cómo resuelve el reto.'
+                videoTip: 'Graba 2 o 3 rondas donde él tenga que elegir entre los 3 vasos para ver cómo resuelve el reto.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-7',
+                moduleName: 'Semana 2: Calma y Autocontrol',
+                orderIndex: 7,
                 title: 'Permanencia con Distracciones ("Quieto")',
                 category: 'Obediencia Básica',
                 level: 'Intermedio',
@@ -762,10 +935,14 @@
                     'Da un paso atrás, espera 3 segundos, regresa hacia él y prémialo en su posición.',
                     'Aumenta poco a poco la dificultad: da un paso lateral, aplaude suavemente o agáchate y levántate antes de premiar.'
                 ],
-                videoTip: 'Graba en plano amplio para ver la distancia que tomas, si tu perro mantiene la postura y cómo regresas a premiarlo antes de liberarlo.'
+                videoTip: 'Graba en plano amplio para ver la distancia que tomas, si tu perro mantiene la postura y cómo regresas a premiarlo antes de liberarlo.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-8',
+                moduleName: 'Semana 4: Cuerpo y Trucos',
+                orderIndex: 8,
                 title: 'Subir Patas Delanteras (Propiocepción)',
                 category: 'Trucos y Cuerpo',
                 level: 'Intermedio',
@@ -777,10 +954,14 @@
                     'Guía a tu perro con un premio para que ponga sus dos patas delanteras encima.',
                     'Marca y premia varias veces mientras las mantiene arriba. Si ya lo domina, intenta dar un paso lateral para que gire sus patas traseras.'
                 ],
-                videoTip: 'Graba de lado para evaluar su postura, que el objeto sea seguro y cómo sube y baja con control.'
+                videoTip: 'Graba de lado para evaluar su postura, que el objeto sea seguro y cómo sube y baja con control.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-9',
+                moduleName: 'Semana 4: Cuerpo y Trucos',
+                orderIndex: 9,
                 title: 'Slalom / Ocho entre Piernas',
                 category: 'Trucos y Cuerpo',
                 level: 'Avanzado',
@@ -792,10 +973,14 @@
                     'Usa tu mano derecha para guiarlo por detrás de tu pierna derecha y pasar por el medio.',
                     'Recíbelo con tu mano izquierda para guiarlo alrededor de tu pierna izquierda formando un "8". Premia al completar cada curva.'
                 ],
-                videoTip: 'Graba de frente a una distancia de 2 metros para ver la fluidez del movimiento y cómo usas tus manos como guía.'
+                videoTip: 'Graba de frente a una distancia de 2 metros para ver la fluidez del movimiento y cómo usas tus manos como guía.',
+                demoVideoUrl: '',
+                active: true
             },
             {
                 id: 'ex-10',
+                moduleName: 'Semana 3: Mente y Olfato',
+                orderIndex: 10,
                 title: 'Relajación con Toalla Enrollada',
                 category: 'Autocontrol y Calma',
                 level: 'Principiante',
@@ -807,21 +992,28 @@
                     'Enróllala como un taquito (si es principiante, déjala floja; si es experto, hazle un nudo suave).',
                     'Entrégasela a tu perro y supervisa mientras usa su nariz y patas para desenrollarla.'
                 ],
-                videoTip: 'Graba un clip corto de 20-30 segundos mostrándome qué nivel de dificultad usaste (enrollado simple o con nudo) y cómo interactúa con la toalla.'
+                videoTip: 'Graba un clip corto de 20-30 segundos mostrándome qué nivel de dificultad usaste (enrollado simple o con nudo) y cómo interactúa con la toalla.',
+                demoVideoUrl: '',
+                active: true
             }
         ];
 
         // Estado global de la aplicación
-        let currentSession = null; // { role: 'student' | 'admin', userId, studentName, dogName, identifier, passwordHash, adminToken }
+        let exercises = DEFAULT_EXERCISES.map(e => ({ ...e }));
+        let quickTemplates = [...DEFAULT_QUICK_TEMPLATES];
+        let currentSession = null;
         let usersMap = {};
         let submissionsMap = {};
         let demoVideosMap = {};
         let pendingDeleteSubId = null;
 
+        let activeModule = 'Todos';
         let activeCategory = 'Todos';
         let studentActiveTab = 'exercises'; // 'exercises' | 'dashboard'
         let adminPreviewStudentView = false;
-        let adminVideoFilter = 'pending'; // 'pending' | 'active_all' | 'reviewed' | 'history'
+        let adminVideoFilter = 'pending';
+        let adminQueueMode = false;
+        let adminQueueIndex = 0;
         let adminCurrentSection = 'videos';
         let adminSelectedClientId = null;
 
@@ -860,6 +1052,7 @@
                 if (e.key === 'Escape') {
                     closeSummaryModal();
                     closeDeleteModal();
+                    closeExerciseEditor();
                 }
             });
 
@@ -970,6 +1163,42 @@
             }
         }
 
+        function applyLoadedExercises(list, isAdmin) {
+            if (Array.isArray(list) && list.length > 0) {
+                exercises = isAdmin ? list : list.filter(ex => ex.active !== false);
+                return;
+            }
+            const localRaw = localStorage.getItem(LS_EXERCISES_KEY);
+            if (localRaw) {
+                try {
+                    const parsed = JSON.parse(localRaw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        exercises = isAdmin ? parsed : parsed.filter(ex => ex.active !== false);
+                        return;
+                    }
+                } catch {}
+            }
+            exercises = DEFAULT_EXERCISES.map(e => ({ ...e }));
+        }
+
+        function applyLoadedQuickTemplates(list) {
+            if (Array.isArray(list) && list.length > 0) {
+                quickTemplates = list;
+                return;
+            }
+            const localRaw = localStorage.getItem(LS_QUICK_TEMPLATES_KEY);
+            if (localRaw) {
+                try {
+                    const parsed = JSON.parse(localRaw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        quickTemplates = parsed;
+                        return;
+                    }
+                } catch {}
+            }
+            quickTemplates = [...DEFAULT_QUICK_TEMPLATES];
+        }
+
         async function loadAllAdminData() {
             if (isCloudDriveActive()) {
                 const data = await callAppsScript({
@@ -982,12 +1211,15 @@
                 (data.submissions || []).forEach(s => { sMap[s.id] = s; });
                 usersMap = uMap;
                 submissionsMap = sMap;
-                demoVideosMap = data.demoVideos || {};
+                applyLoadedExercises(data.exercises, true);
+                applyLoadedQuickTemplates(data.quickTemplates);
                 return;
             }
             usersMap = getLocalMap(LS_USERS_KEY);
             submissionsMap = getLocalMap(LS_SUBMISSIONS_KEY);
             demoVideosMap = getLocalMap(LS_DEMO_VIDEOS_KEY);
+            applyLoadedExercises(null, true);
+            applyLoadedQuickTemplates(null);
         }
 
         async function loadStudentSubmissions() {
@@ -1000,12 +1232,33 @@
                 const sMap = {};
                 (data.submissions || []).forEach(s => { sMap[s.id] = s; });
                 submissionsMap = sMap;
-                demoVideosMap = data.demoVideos || {};
+                if (data.user) {
+                    currentSession.studentName = data.user.studentName;
+                    currentSession.dogName = data.user.dogName;
+                    currentSession.accountStatus = data.user.accountStatus || 'active';
+                    currentSession.assignedModules = data.user.assignedModules || [];
+                    currentSession.dogProfile = data.user.dogProfile || {};
+                    currentSession.trainingStats = data.user.trainingStats || {};
+                    localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
+                }
+                applyLoadedExercises(data.exercises, false);
                 return;
             }
             usersMap = getLocalMap(LS_USERS_KEY);
             submissionsMap = getLocalMap(LS_SUBMISSIONS_KEY);
             demoVideosMap = getLocalMap(LS_DEMO_VIDEOS_KEY);
+            const u = usersMap[currentSession.userId];
+            if (u) {
+                currentSession.accountStatus = u.accountStatus || 'active';
+                currentSession.assignedModules = u.assignedModules || [];
+                currentSession.dogProfile = u.dogProfile || {};
+                currentSession.trainingStats = u.trainingStats || {};
+            }
+            applyLoadedExercises(null, false);
+            const assigned = currentSession.assignedModules || [];
+            if (assigned.length > 0) {
+                exercises = exercises.filter(ex => assigned.includes(ex.moduleName));
+            }
         }
 
         /**
@@ -1060,7 +1313,7 @@
                         passwordHash
                     });
                     newUser = res.user;
-                    demoVideosMap = res.demoVideos || {};
+                    applyLoadedExercises(res.exercises, false);
                 } else {
                     const localUsers = getLocalMap(LS_USERS_KEY);
                     const existing = Object.values(localUsers).find(u => u.identifier === identifier);
@@ -1089,7 +1342,11 @@
                     studentName: newUser.studentName,
                     dogName: newUser.dogName,
                     identifier: newUser.identifier,
-                    passwordHash
+                    passwordHash,
+                    accountStatus: newUser.accountStatus || 'active',
+                    assignedModules: newUser.assignedModules || [],
+                    dogProfile: newUser.dogProfile || {},
+                    trainingStats: newUser.trainingStats || {}
                 };
                 localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
                 document.getElementById('reg-password').value = '';
@@ -1127,7 +1384,7 @@
                     const sMap = {};
                     (res.submissions || []).forEach(s => { sMap[s.id] = s; });
                     submissionsMap = sMap;
-                    demoVideosMap = res.demoVideos || {};
+                    applyLoadedExercises(res.exercises, false);
                 } else {
                     const localUsers = getLocalMap(LS_USERS_KEY);
                     user = Object.values(localUsers).find(u => u.identifier === identifier);
@@ -1143,7 +1400,11 @@
                     studentName: user.studentName,
                     dogName: user.dogName,
                     identifier: user.identifier,
-                    passwordHash: enteredHash
+                    passwordHash: enteredHash,
+                    accountStatus: user.accountStatus || 'active',
+                    assignedModules: user.assignedModules || [],
+                    dogProfile: user.dogProfile || {},
+                    trainingStats: user.trainingStats || {}
                 };
                 localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
                 document.getElementById('login-password').value = '';
@@ -1198,7 +1459,7 @@
                 const sMap = {};
                 (res.submissions || []).forEach(s => { sMap[s.id] = s; });
                 submissionsMap = sMap;
-                demoVideosMap = res.demoVideos || {};
+                applyLoadedExercises(res.exercises, false);
 
                 currentSession = {
                     role: 'student',
@@ -1207,7 +1468,11 @@
                     dogName: res.user.dogName || '',
                     identifier: res.user.identifier,
                     passwordHash: res.authToken,
-                    authProvider: 'google'
+                    authProvider: 'google',
+                    accountStatus: res.user.accountStatus || 'active',
+                    assignedModules: res.user.assignedModules || [],
+                    dogProfile: res.user.dogProfile || {},
+                    trainingStats: res.user.trainingStats || {}
                 };
                 localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
 
@@ -1284,7 +1549,8 @@
                     (res.submissions || []).forEach(s => { sMap[s.id] = s; });
                     usersMap = uMap;
                     submissionsMap = sMap;
-                    demoVideosMap = res.demoVideos || {};
+                    applyLoadedExercises(res.exercises, true);
+                    applyLoadedQuickTemplates(res.quickTemplates);
 
                     currentSession = {
                         role: 'admin',
@@ -1330,6 +1596,10 @@
             currentSession = null;
             adminPreviewStudentView = false;
             adminSelectedClientId = null;
+            adminQueueMode = false;
+            adminQueueIndex = 0;
+            activeModule = 'Todos';
+            activeCategory = 'Todos';
             studentActiveTab = 'exercises';
             localStorage.removeItem(LS_SESSION_KEY);
             showAuthScreen();
@@ -1374,11 +1644,7 @@
                     renderAdminDashboard();
                 } else {
                     await loadStudentSubmissions();
-                    renderExercises();
-                    updateProgressUI();
-                    if (studentActiveTab === 'dashboard') {
-                        renderStudentDashboard();
-                    }
+                    renderAppForStudent();
                 }
                 showToast('Datos actualizados.', '🔄');
             } catch (err) {
@@ -1398,6 +1664,11 @@
             document.getElementById('student-progress-card').classList.remove('hidden');
             document.getElementById('btn-reset-student-progress').classList.remove('hidden');
 
+            const pausedBanner = document.getElementById('student-paused-banner');
+            if (pausedBanner) {
+                pausedBanner.classList.toggle('hidden', currentSession.accountStatus !== 'paused');
+            }
+
             document.getElementById('header-role-pill').textContent = 'VíCCAN • Rutina para días en casa';
             document.getElementById('header-title').textContent = 'Entrenamiento Canino en Casa';
             document.getElementById('header-desc').textContent = '¿Hoy no pudieron salir? No importa. Elige 2 o 3 ejercicios, realiza sesiones cortas y divertidas, y sube tu video directo desde tu celular para recibir retroalimentación.';
@@ -1407,10 +1678,57 @@
 
             document.getElementById('student-name').value = currentSession.studentName || '';
             document.getElementById('dog-name').value = currentSession.dogName || '';
+            const dp = currentSession.dogProfile || {};
+            if (document.getElementById('dog-age')) document.getElementById('dog-age').value = dp.age || '';
+            if (document.getElementById('dog-breed')) document.getElementById('dog-breed').value = dp.breed || '';
+            if (document.getElementById('dog-size')) document.getElementById('dog-size').value = dp.size || '';
+            if (document.getElementById('dog-motivation')) document.getElementById('dog-motivation').value = dp.motivation || '';
+            if (document.getElementById('dog-goal')) document.getElementById('dog-goal').value = dp.goal || '';
 
+            const exTabBtn = document.getElementById('student-nav-exercises');
+            if (exTabBtn) exTabBtn.textContent = `🏋️ Rutina de Ejercicios (${exercises.length})`;
+            const allCatBtn = document.querySelector('.filter-btn[data-cat="Todos"]');
+            if (allCatBtn) allCatBtn.textContent = `Todos (${exercises.length})`;
+
+            updateStreakUI();
+            renderModuleFilters();
             setStudentTab(studentActiveTab || 'exercises');
             renderExercises();
             updateProgressUI();
+        }
+
+        function updateStreakUI() {
+            const stats = currentSession?.trainingStats || {};
+            const streak = Number(stats.currentStreak || 0);
+            const mins = Number(stats.totalMinutes || 0);
+            const badge = document.getElementById('timer-streak-badge');
+            if (badge) {
+                badge.textContent = mins > 0
+                    ? `🔥 ${streak}d · ${mins} min`
+                    : `🔥 Racha: ${streak} días`;
+            }
+        }
+
+        function renderModuleFilters() {
+            const wrap = document.getElementById('module-filters');
+            if (!wrap) return;
+            const modules = ['Todos', ...Array.from(new Set(exercises.map(ex => ex.moduleName).filter(Boolean)))];
+            if (!modules.includes(activeModule)) activeModule = 'Todos';
+
+            wrap.innerHTML = modules.map(mod => {
+                const isActive = mod === activeModule;
+                const cls = isActive
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white transition shadow-sm'
+                    : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition';
+                const label = mod === 'Todos' ? '📚 Todos los módulos' : `📌 ${mod}`;
+                return `<button type="button" onclick="filterModule('${escapeHtml(mod)}')" class="${cls}">${escapeHtml(label)}</button>`;
+            }).join('');
+        }
+
+        function filterModule(mod) {
+            activeModule = mod;
+            renderModuleFilters();
+            renderExercises();
         }
 
         function setStudentTab(tab) {
@@ -1444,7 +1762,11 @@
                     id: currentSession.userId,
                     studentName: currentSession.studentName,
                     dogName: currentSession.dogName,
-                    identifier: currentSession.identifier
+                    identifier: currentSession.identifier,
+                    accountStatus: currentSession.accountStatus || 'active',
+                    assignedModules: currentSession.assignedModules || [],
+                    dogProfile: currentSession.dogProfile || {},
+                    trainingStats: currentSession.trainingStats || {}
                 },
                 userSubs,
                 { isAdminView: false }
@@ -1516,14 +1838,26 @@
             return attempts.length ? attempts[attempts.length - 1] : null;
         }
 
-        async function saveProfile() {
+        async function saveProfile(showDogToast = false) {
             if (!currentSession || currentSession.role !== 'student') return;
             const studentName = document.getElementById('student-name').value.trim();
             const dogName = document.getElementById('dog-name').value.trim();
-            if (!studentName || !dogName) return;
+            if (!studentName || !dogName) {
+                if (showDogToast) showToast('Ingresa tu nombre y el de tu perro.', '⚠️');
+                return;
+            }
+
+            const dogProfile = {
+                age: (document.getElementById('dog-age')?.value || '').trim(),
+                breed: (document.getElementById('dog-breed')?.value || '').trim(),
+                size: (document.getElementById('dog-size')?.value || '').trim(),
+                motivation: (document.getElementById('dog-motivation')?.value || '').trim(),
+                goal: (document.getElementById('dog-goal')?.value || '').trim()
+            };
 
             currentSession.studentName = studentName;
             currentSession.dogName = dogName;
+            currentSession.dogProfile = dogProfile;
             localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
             document.getElementById('session-badge').textContent = `👤 ${studentName} · 🐶 ${dogName}`;
 
@@ -1534,19 +1868,23 @@
                         userId: currentSession.userId,
                         passwordHash: currentSession.passwordHash,
                         studentName,
-                        dogName
+                        dogName,
+                        dogProfile
                     });
                 } else {
                     const localUsers = getLocalMap(LS_USERS_KEY);
                     if (localUsers[currentSession.userId]) {
                         localUsers[currentSession.userId].studentName = studentName;
                         localUsers[currentSession.userId].dogName = dogName;
+                        localUsers[currentSession.userId].dogProfile = dogProfile;
                         setLocalMap(LS_USERS_KEY, localUsers);
                     }
                 }
-                showToast('Perfil actualizado.', '✓');
+                showToast(showDogToast ? 'Ficha de tu perro guardada.' : 'Perfil actualizado.', '🐶');
+                if (studentActiveTab === 'dashboard') renderStudentDashboard();
             } catch (err) {
                 console.warn(err);
+                showToast('No se pudo guardar el perfil.', '⚠️');
             }
         }
 
@@ -1586,7 +1924,9 @@
 
         function renderExercises() {
             const grid = document.getElementById('exercises-grid');
+            const isPaused = currentSession?.accountStatus === 'paused';
             const filtered = exercises.filter(ex => {
+                if (activeModule !== 'Todos' && ex.moduleName !== activeModule) return false;
                 if (activeCategory === 'Todos') return true;
                 if (activeCategory === 'Con Retroalimentación') {
                     const attempts = getStudentAttempts(ex.id);
@@ -1598,7 +1938,7 @@
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="md:col-span-2 bg-white border border-stone-200 rounded-2xl p-8 text-center text-stone-500">
-                        <p class="text-base font-semibold">No hay ejercicios en esta categoría todavía.</p>
+                        <p class="text-base font-semibold">No hay ejercicios en este filtro todavía.</p>
                     </div>
                 `;
                 return;
@@ -1615,7 +1955,7 @@
                 const hasFeedback = Boolean(latestWithFeedback);
                 const levelClass = getLevelBadgeClass(ex.level);
                 const ratingMeta = hasFeedback ? getFeedbackRatingMeta(latestWithFeedback.feedback.rating) : null;
-                const demoUrl = demoVideosMap[ex.id] || '';
+                const demoUrl = ex.demoVideoUrl || demoVideosMap[ex.id] || '';
                 const demoPreviewHtml = (demoUrl && isValidHttpUrl(demoUrl))
                     ? buildVideoPreviewHtml(demoUrl, `demo-${ex.id}`)
                     : '';
@@ -1681,6 +2021,7 @@
                                     ${escapeHtml(ex.category)}
                                 </span>
                             </div>
+                            ${ex.moduleName ? `<p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">📌 ${escapeHtml(ex.moduleName)}</p>` : ''}
                             <h3 class="text-lg font-extrabold text-stone-800 leading-snug">
                                 ${escapeHtml(ex.title)}
                             </h3>
@@ -1756,8 +2097,8 @@
                                         <p id="upload-progress-text-${ex.id}" class="text-[11px] font-semibold text-teal-800 text-right">0%</p>
                                     </div>
 
-                                    <button type="button" id="btn-upload-${ex.id}" onclick="submitExerciseVideo('${ex.id}')" class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-lg transition">
-                                        ${videoAttempts.length > 0 ? `⬆️ Subir intento #${videoAttempts.length + 1}` : '⬆️ Subir video a revisión'}
+                                    <button type="button" id="btn-upload-${ex.id}" ${isPaused ? 'disabled' : ''} onclick="submitExerciseVideo('${ex.id}')" class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-lg transition">
+                                        ${isPaused ? '⏸️ Cuenta en pausa para envíos' : (videoAttempts.length > 0 ? `⬆️ Subir intento #${videoAttempts.length + 1}` : '⬆️ Subir video a revisión')}
                                     </button>
 
                                     <div class="pt-1">
@@ -1909,6 +2250,11 @@
                     } : null);
 
                     submissionsMap[res.submission.id] = res.submission;
+                    if (res.trainingStats) {
+                        currentSession.trainingStats = res.trainingStats;
+                        localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
+                        updateStreakUI();
+                    }
                 } else {
                     let localUrl = urlInput;
                     if (file) localUrl = URL.createObjectURL(file);
@@ -2062,8 +2408,8 @@
                 renderAdminVideos();
             } else if (adminCurrentSection === 'students') {
                 renderAdminStudents();
-            } else if (adminCurrentSection === 'demos') {
-                renderAdminDemos();
+            } else if (adminCurrentSection === 'exercises') {
+                renderAdminExercises();
             } else if (adminCurrentSection === 'settings') {
                 renderAdminSettings();
             }
@@ -2071,7 +2417,7 @@
 
         function setAdminSection(sec) {
             adminCurrentSection = sec;
-            ['videos', 'students', 'demos', 'settings'].forEach(name => {
+            ['videos', 'students', 'exercises', 'settings'].forEach(name => {
                 const btn = document.getElementById(`admin-nav-${name}`);
                 const panel = document.getElementById(`admin-section-${name}`);
                 if (!btn || !panel) return;
@@ -2086,60 +2432,194 @@
             renderAdminDashboard();
         }
 
-        function renderAdminDemos() {
-            const container = document.getElementById('admin-demos-list');
+        function renderAdminExercises() {
+            const container = document.getElementById('admin-exercises-list');
+            const templatesInput = document.getElementById('admin-quick-templates-input');
+            if (templatesInput) {
+                templatesInput.value = quickTemplates.join('\n');
+            }
             if (!container) return;
+
             container.innerHTML = exercises.map(ex => {
-                const currentUrl = demoVideosMap[ex.id] || '';
+                const hasDemo = Boolean(ex.demoVideoUrl && isValidHttpUrl(ex.demoVideoUrl));
+                const isActive = ex.active !== false;
                 return `
-                    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">${escapeHtml(ex.category)}</span>
-                            ${currentUrl && isValidHttpUrl(currentUrl) ? `<a href="${escapeHtml(currentUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-teal-700 hover:underline">Probar enlace ↗</a>` : ''}
+                    <div class="bg-white border ${isActive ? 'border-stone-200' : 'border-stone-200 opacity-70'} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-stone-100 text-stone-700">
+                                    #${escapeHtml(ex.orderIndex || 1)} · ${escapeHtml(ex.moduleName || 'General')}
+                                </span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                                    ${isActive ? '✓ Activo' : 'Oculto'}
+                                </span>
+                            </div>
+                            <h4 class="font-extrabold text-stone-800 text-sm sm:text-base">${escapeHtml(ex.title)}</h4>
+                            <p class="text-xs text-stone-500 mt-0.5">${escapeHtml(ex.category)} · ${escapeHtml(ex.level)} · ⏱ ${escapeHtml(ex.duration)}</p>
                         </div>
-                        <p class="font-extrabold text-stone-800 text-sm">${escapeHtml(ex.title)}</p>
-                        <input type="url" id="demo-input-${ex.id}" value="${escapeHtml(currentUrl)}" placeholder="Pega URL de YouTube o Google Drive..." class="w-full px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100 text-xs">
+                            <span class="${hasDemo ? 'text-teal-700 font-semibold' : 'text-stone-400'}">
+                                ${hasDemo ? '🎬 Con video demo' : 'Sin video demo'}
+                            </span>
+                            <button type="button" onclick="openExerciseEditor('${escapeHtml(ex.id)}')" class="bg-stone-900 hover:bg-stone-800 text-white font-bold px-3.5 py-1.5 rounded-xl transition">
+                                ✏️ Editar
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
 
-        async function saveAdminDemoVideos() {
-            const btn = document.getElementById('btn-save-demos');
-            const updated = {};
-            for (const ex of exercises) {
-                const val = (document.getElementById(`demo-input-${ex.id}`)?.value || '').trim();
-                if (val) {
-                    if (!isValidHttpUrl(val)) {
-                        showToast(`Enlace inválido en "${ex.title}". Debe iniciar con https:// o http://`, '⚠️');
-                        return;
-                    }
-                    updated[ex.id] = val;
-                }
+        function openExerciseEditor(exerciseId) {
+            const ex = exerciseId ? exercises.find(item => item.id === exerciseId) : null;
+            const datalist = document.getElementById('ex-modules-datalist');
+            if (datalist) {
+                const mods = Array.from(new Set(exercises.map(e => e.moduleName).filter(Boolean)));
+                datalist.innerHTML = mods.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
             }
 
+            document.getElementById('ex-editor-heading').textContent = ex ? 'Editar Ejercicio' : 'Nuevo Ejercicio';
+            document.getElementById('ex-edit-id').value = ex ? ex.id : '';
+            document.getElementById('ex-edit-title').value = ex ? ex.title : '';
+            document.getElementById('ex-edit-module').value = ex ? (ex.moduleName || 'Semana 1: Fundamentos') : 'Semana 1: Fundamentos';
+            document.getElementById('ex-edit-category').value = ex ? ex.category : 'Obediencia Básica';
+            document.getElementById('ex-edit-level').value = ex ? ex.level : 'Principiante';
+            document.getElementById('ex-edit-duration').value = ex ? ex.duration : '5 min';
+            document.getElementById('ex-edit-order').value = ex ? (ex.orderIndex || 1) : (exercises.length + 1);
+            document.getElementById('ex-edit-materials').value = ex ? ex.materials : '';
+            document.getElementById('ex-edit-objective').value = ex ? ex.objective : '';
+            document.getElementById('ex-edit-steps').value = ex ? (ex.steps || []).join('\n') : '';
+            document.getElementById('ex-edit-videotip').value = ex ? ex.videoTip : '';
+            document.getElementById('ex-edit-demo').value = ex ? (ex.demoVideoUrl || '') : '';
+            document.getElementById('ex-edit-active').checked = ex ? (ex.active !== false) : true;
+
+            const modal = document.getElementById('exercise-editor-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeExerciseEditor() {
+            const modal = document.getElementById('exercise-editor-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        async function saveAdminExerciseForm(e) {
+            e.preventDefault();
+            const demoUrl = document.getElementById('ex-edit-demo').value.trim();
+            if (demoUrl && !isValidHttpUrl(demoUrl)) {
+                showToast('El enlace del video demo debe empezar con https:// o http://', '⚠️');
+                return;
+            }
+
+            const existingId = document.getElementById('ex-edit-id').value.trim();
+            const payloadEx = {
+                id: existingId || ('ex_' + Date.now()),
+                title: document.getElementById('ex-edit-title').value.trim(),
+                moduleName: document.getElementById('ex-edit-module').value.trim(),
+                category: document.getElementById('ex-edit-category').value,
+                level: document.getElementById('ex-edit-level').value,
+                duration: document.getElementById('ex-edit-duration').value.trim() || '5 min',
+                orderIndex: Number(document.getElementById('ex-edit-order').value) || 1,
+                materials: document.getElementById('ex-edit-materials').value.trim(),
+                objective: document.getElementById('ex-edit-objective').value.trim(),
+                steps: document.getElementById('ex-edit-steps').value.split('\n').map(s => s.trim()).filter(Boolean),
+                videoTip: document.getElementById('ex-edit-videotip').value.trim(),
+                demoVideoUrl: demoUrl,
+                active: document.getElementById('ex-edit-active').checked
+            };
+
+            const btn = document.getElementById('btn-save-exercise');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            try {
+                if (isCloudDriveActive()) {
+                    const res = await callAppsScript({
+                        action: 'saveExercise',
+                        adminToken: currentSession.adminToken,
+                        exercise: payloadEx
+                    });
+                    applyLoadedExercises(res.exercises, true);
+                } else {
+                    const idx = exercises.findIndex(item => item.id === payloadEx.id);
+                    if (idx >= 0) exercises[idx] = payloadEx;
+                    else exercises.push(payloadEx);
+                    exercises.sort((a, b) => (a.orderIndex || 999) - (b.orderIndex || 999));
+                    localStorage.setItem(LS_EXERCISES_KEY, JSON.stringify(exercises));
+                }
+                closeExerciseEditor();
+                renderAdminExercises();
+                showToast('Ejercicio guardado correctamente.', '📚');
+            } catch (err) {
+                showToast(err.message || 'No se pudo guardar el ejercicio.', '❌');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Guardar ejercicio';
+            }
+        }
+
+        async function saveAdminQuickTemplates() {
+            const raw = document.getElementById('admin-quick-templates-input').value;
+            const list = raw.split('\n').map(s => s.trim()).filter(Boolean);
+            const btn = document.getElementById('btn-save-templates');
             btn.disabled = true;
             btn.textContent = 'Guardando...';
             try {
                 if (isCloudDriveActive()) {
                     const res = await callAppsScript({
-                        action: 'saveExerciseDemos',
+                        action: 'saveQuickTemplates',
                         adminToken: currentSession.adminToken,
-                        demoVideos: updated
+                        quickTemplates: list
                     });
-                    demoVideosMap = res.demoVideos || updated;
+                    applyLoadedQuickTemplates(res.quickTemplates);
                 } else {
-                    demoVideosMap = updated;
-                    setLocalMap(LS_DEMO_VIDEOS_KEY, demoVideosMap);
+                    quickTemplates = list;
+                    localStorage.setItem(LS_QUICK_TEMPLATES_KEY, JSON.stringify(quickTemplates));
                 }
-                renderAdminDemos();
-                showToast('Videos demostrativos guardados para todos tus alumnos.', '🎬');
+                showToast('Respuestas rápidas actualizadas.', '⚡');
             } catch (err) {
-                showToast(err.message || 'No se pudieron guardar los videos demo.', '❌');
+                showToast(err.message || 'No se pudieron guardar las plantillas.', '❌');
             } finally {
                 btn.disabled = false;
-                btn.textContent = '💾 Guardar videos demostrativos';
+                btn.textContent = '💾 Guardar respuestas rápidas';
             }
+        }
+
+        function toggleAdminQueueMode() {
+            adminQueueMode = !adminQueueMode;
+            adminQueueIndex = 0;
+            const btn = document.getElementById('btn-toggle-queue');
+            if (btn) {
+                btn.className = adminQueueMode
+                    ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm'
+                    : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-900 hover:bg-stone-800 text-white transition shadow-sm';
+                btn.textContent = adminQueueMode ? '← Volver a lista' : '⚡ Cola de Revisión (1 a 1)';
+            }
+            renderAdminVideos();
+        }
+
+        function insertQuickTemplate(targetTextareaId, text) {
+            const ta = document.getElementById(targetTextareaId);
+            if (!ta) return;
+            const current = ta.value.trim();
+            ta.value = current ? `${current}\n${text}` : text;
+            ta.focus();
+        }
+
+        function buildQuickTemplatesChipsHtml(targetTextareaId) {
+            if (!quickTemplates || quickTemplates.length === 0) return '';
+            return `
+                <div class="flex flex-wrap gap-1.5">
+                    ${quickTemplates.map((tpl, i) => `
+                        <button type="button" onclick="insertQuickTemplate('${escapeHtml(targetTextareaId)}', quickTemplates[${i}])" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-stone-700 hover:text-teal-800 border border-stone-200 transition text-left">
+                            + ${escapeHtml(tpl)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
         }
 
         function setAdminVideoFilter(filter) {
@@ -2172,7 +2652,17 @@
 
         function renderAdminVideos() {
             const container = document.getElementById('admin-videos-list');
+            const queueWrap = document.getElementById('admin-queue-container');
             const query = (document.getElementById('admin-search').value || '').trim().toLowerCase();
+
+            if (adminQueueMode) {
+                container.classList.add('hidden');
+                queueWrap.classList.remove('hidden');
+                renderAdminQueueView(queueWrap);
+                return;
+            }
+            queueWrap.classList.add('hidden');
+            container.classList.remove('hidden');
 
             let list = Object.values(submissionsMap).filter(s =>
                 (s.videoUrl && (isValidHttpUrl(s.videoUrl) || String(s.videoUrl).startsWith('blob:'))) || s.videoStatus === 'deleted' || (s.feedback && s.feedback.comment)
@@ -2274,6 +2764,7 @@
                                 </select>
                             </div>
                             <textarea id="fb-comment-${sub.id}" rows="3" placeholder="Escribe qué hizo bien, qué ajustar en su timing/premios o el siguiente paso..." class="w-full p-3 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">${escapeHtml(sub.feedback?.comment || '')}</textarea>
+                            ${buildQuickTemplatesChipsHtml(`fb-comment-${sub.id}`)}
 
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                                 <div class="flex flex-wrap gap-2">
@@ -2296,6 +2787,109 @@
                     </article>
                 `;
             }).join('');
+        }
+
+        function renderAdminQueueView(queueWrap) {
+            const pendingList = Object.values(submissionsMap)
+                .filter(s => s.videoUrl && s.videoStatus !== 'deleted' && !(s.feedback && s.feedback.comment))
+                .sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0));
+
+            if (pendingList.length === 0) {
+                queueWrap.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-3">
+                        <div class="text-4xl">🎉</div>
+                        <h3 class="text-lg font-extrabold text-emerald-950">¡Cola de revisión al día!</h3>
+                        <p class="text-sm text-emerald-800">No hay videos pendientes por revisar en este momento.</p>
+                        <button type="button" onclick="toggleAdminQueueMode()" class="bg-stone-900 text-white font-bold text-sm px-4 py-2 rounded-xl">
+                            Volver a vista de lista
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (adminQueueIndex >= pendingList.length) adminQueueIndex = 0;
+            const sub = pendingList[adminQueueIndex];
+            const studentUser = usersMap[sub.userId] || {};
+            const dp = studentUser.dogProfile || {};
+            const dpBits = [dp.age, dp.breed, dp.size, dp.motivation].filter(Boolean).join(' · ');
+
+            let playerHtml = buildVideoPreviewHtml(sub.videoUrl, `queue-${sub.id}`);
+            // Auto-expandir el reproductor en modo cola
+            playerHtml = playerHtml.replace('class="hidden aspect-video', 'class="aspect-video');
+
+            queueWrap.innerHTML = `
+                <div class="bg-white border-2 border-amber-300 rounded-3xl p-5 sm:p-6 shadow-md space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-500 text-white">
+                                ⚡ Pendiente ${adminQueueIndex + 1} de ${pendingList.length}
+                            </span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-800 text-white">
+                                Intento #${escapeHtml(sub.attemptNumber || 1)}
+                            </span>
+                            <span class="text-xs text-stone-400">${formatDate(sub.submittedAt)}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="skipAdminQueueItem(${pendingList.length})" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 px-3 py-1.5 rounded-xl transition">
+                                ⏭ Saltar
+                            </button>
+                            ${isValidHttpUrl(sub.videoUrl) ? `<a href="${escapeHtml(sub.videoUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold bg-stone-900 text-white px-3 py-1.5 rounded-xl">Abrir ↗</a>` : ''}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-extrabold text-stone-800">${escapeHtml(sub.exerciseTitle || sub.exerciseId)}</h3>
+                        <p class="text-sm text-stone-700 mt-0.5">
+                            👤 <strong>${escapeHtml(sub.studentName)}</strong> · 🐶 <strong>${escapeHtml(sub.dogName)}</strong>
+                            ${dpBits ? `<span class="text-xs text-stone-500"> (${escapeHtml(dpBits)})</span>` : ''}
+                        </p>
+                        ${dp.goal ? `<p class="text-xs text-teal-800 mt-1">🎯 Objetivo: ${escapeHtml(dp.goal)}</p>` : ''}
+                    </div>
+
+                    ${sub.studentNote ? `
+                        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 text-sm text-stone-700">
+                            <strong>Nota del alumno:</strong> "${escapeHtml(sub.studentNote)}"
+                        </div>
+                    ` : ''}
+
+                    ${playerHtml}
+
+                    <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="text-xs font-bold uppercase tracking-wider text-stone-600">Retroalimentación rápida</label>
+                            <select id="fb-rating-queue-${sub.id}" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-stone-300 bg-white">
+                                <option value="excellent">🌟 ¡Excelente!</option>
+                                <option value="good">👍 Muy bien, sigue así</option>
+                                <option value="improve">💡 Tip de mejora / Repetir</option>
+                            </select>
+                        </div>
+                        <textarea id="fb-comment-queue-${sub.id}" rows="3" placeholder="Escribe o toca un chip abajo para insertar retroalimentación..." class="w-full p-3 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                        ${buildQuickTemplatesChipsHtml(`fb-comment-queue-${sub.id}`)}
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div class="flex flex-wrap gap-2">
+                                ${sub.driveFileId && sub.videoStatus !== 'archived' ? `
+                                    <button type="button" onclick="archiveVideoInDrive('${sub.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold text-xs px-3 py-2 rounded-xl transition">
+                                        📦 Mover a Respaldo
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="openDeleteModal('${sub.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs px-3 py-2 rounded-xl transition">
+                                    🗑️ Eliminar video
+                                </button>
+                            </div>
+                            <button type="button" onclick="saveAdminFeedback('${sub.id}', true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition shadow-sm ml-auto">
+                                ✅ Guardar y siguiente →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function skipAdminQueueItem(total) {
+            if (total <= 1) return;
+            adminQueueIndex = (adminQueueIndex + 1) % total;
+            renderAdminVideos();
         }
 
         function buildVideoPreviewHtml(url, subId) {
@@ -2345,12 +2939,13 @@
             if (el) el.classList.toggle('hidden');
         }
 
-        async function saveAdminFeedback(subId) {
+        async function saveAdminFeedback(subId, fromQueue = false) {
             const sub = submissionsMap[subId];
             if (!sub) return;
 
-            const rating = document.getElementById(`fb-rating-${subId}`).value;
-            const comment = document.getElementById(`fb-comment-${subId}`).value.trim();
+            const prefix = fromQueue ? 'queue-' : '';
+            const rating = document.getElementById(`fb-rating-${prefix}${subId}`).value;
+            const comment = document.getElementById(`fb-comment-${prefix}${subId}`).value.trim();
             if (!comment) {
                 showToast('Escribe un comentario de retroalimentación antes de guardar.', '⚠️');
                 return;
@@ -2494,19 +3089,26 @@
                 const pct = Math.round((completedCount / exercises.length) * 100);
                 const videosCount = userSubs.filter(s => s.videoUrl && s.videoStatus !== 'deleted').length;
                 const reviewedCount = userSubs.filter(s => s.feedback && s.feedback.comment).length;
+                const streak = Number(u.trainingStats?.currentStreak || 0);
+                const isPaused = u.accountStatus === 'paused';
 
                 return `
-                    <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="bg-white border ${isPaused ? 'border-amber-300' : 'border-stone-200'} rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <h4 class="font-extrabold text-stone-800 text-base">
                                     👤 ${escapeHtml(u.studentName)} & 🐶 ${escapeHtml(u.dogName || 'Sin nombre')}
                                 </h4>
-                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700">
-                                    ${completedCount} / ${exercises.length} (${pct}%)
-                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    ${isPaused ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">⏸️ Pausado</span>' : ''}
+                                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700">
+                                        ${completedCount} / ${exercises.length} (${pct}%)
+                                    </span>
+                                </div>
                             </div>
-                            <p class="text-xs text-stone-400 mt-1">Usuario: ${escapeHtml(u.identifier)}</p>
+                            <p class="text-xs text-stone-400 mt-1">
+                                Usuario: ${escapeHtml(u.identifier)} · 🔥 Racha: ${streak}d
+                            </p>
                             <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden mt-3">
                                 <div class="bg-teal-600 h-2 rounded-full transition-all" style="width: ${pct}%"></div>
                             </div>
@@ -2632,6 +3234,66 @@
                 `;
             }).join('');
 
+            const dp = userObj.dogProfile || {};
+            const ts = userObj.trainingStats || {};
+            const dogProfileCard = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-2.5">
+                        <h4 class="font-extrabold text-stone-800 text-base">🔥 Hábito y Racha de Entrenamiento</h4>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                                <p class="text-xl font-extrabold text-amber-800">${Number(ts.currentStreak || 0)}</p>
+                                <p class="text-[11px] font-semibold text-amber-700">Días racha</p>
+                            </div>
+                            <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5">
+                                <p class="text-xl font-extrabold text-teal-800">${Number(ts.sessionsCount || 0)}</p>
+                                <p class="text-[11px] font-semibold text-teal-700">Sesiones</p>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                                <p class="text-xl font-extrabold text-emerald-800">${Number(ts.totalMinutes || 0)}</p>
+                                <p class="text-[11px] font-semibold text-emerald-700">Minutos</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-2">
+                        <h4 class="font-extrabold text-stone-800 text-base">🐶 Ficha de ${escapeHtml(userObj.dogName || 'tu perro')}</h4>
+                        <div class="text-xs sm:text-sm text-stone-600 space-y-1">
+                            <p><strong>Edad / Raza / Tamaño:</strong> ${escapeHtml([dp.age, dp.breed, dp.size].filter(Boolean).join(' · ') || 'Sin completar')}</p>
+                            <p><strong>Motivación:</strong> ${escapeHtml(dp.motivation || 'Sin especificar')}</p>
+                            <p><strong>Objetivo:</strong> ${escapeHtml(dp.goal || 'Sin especificar')}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const allModulesList = Array.from(new Set(exercises.map(ex => ex.moduleName).filter(Boolean)));
+            const assignedArr = userObj.assignedModules || [];
+            const accessControlBlock = isAdminView ? `
+                <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-extrabold text-stone-800 text-base">🛡️ Control de Acceso y Módulos Asignados</h4>
+                        <select id="admin-access-status-${escapeHtml(userObj.id)}" class="text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl border border-stone-300 bg-stone-50">
+                            <option value="active" ${userObj.accountStatus !== 'paused' ? 'selected' : ''}>✅ Activo (puede subir videos)</option>
+                            <option value="paused" ${userObj.accountStatus === 'paused' ? 'selected' : ''}>⏸️ Pausado (solo lectura)</option>
+                        </select>
+                    </div>
+                    <p class="text-xs text-stone-500">Si no marcas ninguno, verá todos los módulos activos. Marca módulos específicos para asignarle un plan personalizado:</p>
+                    <div class="flex flex-wrap gap-2">
+                        ${allModulesList.map(mod => `
+                            <label class="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 cursor-pointer">
+                                <input type="checkbox" class="admin-module-cb-${escapeHtml(userObj.id)} w-4 h-4 rounded text-teal-600" value="${escapeHtml(mod)}" ${assignedArr.includes(mod) ? 'checked' : ''}>
+                                <span>${escapeHtml(mod)}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" id="btn-save-access-${escapeHtml(userObj.id)}" onclick="saveAdminStudentAccess('${escapeHtml(userObj.id)}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition">
+                            💾 Guardar acceso y módulos
+                        </button>
+                    </div>
+                </div>
+            ` : '';
+
             const privateNotesBlock = isAdminView ? `
                 <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 shadow-sm space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -2696,11 +3358,13 @@
                         <p class="text-xs font-bold uppercase tracking-wider text-amber-700">En revisión</p>
                         <p class="text-2xl font-extrabold text-amber-800 mt-1">${pendingReview.length}</p>
                     </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 shadow-sm">
+                    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
                         <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Retroalimentados</p>
                         <p class="text-2xl font-extrabold text-emerald-800 mt-1">${reviewedSubs.length}</p>
                     </div>
                 </div>
+
+                ${dogProfileCard}
 
                 <!-- Progreso por Categoría + Evaluaciones -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -2737,8 +3401,51 @@
                         ${timelineRowsHtml}
                     </div>
                 </div>
+                ${accessControlBlock}
                 ${privateNotesBlock}
             `;
+        }
+
+        async function saveAdminStudentAccess(userId) {
+            const statusEl = document.getElementById(`admin-access-status-${userId}`);
+            const btn = document.getElementById(`btn-save-access-${userId}`);
+            if (!statusEl || !usersMap[userId]) return;
+
+            const accountStatus = statusEl.value;
+            const assignedModules = Array.from(document.querySelectorAll(`.admin-module-cb-${userId}:checked`)).map(cb => cb.value);
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Guardando...';
+            }
+            try {
+                if (isCloudDriveActive()) {
+                    await callAppsScript({
+                        action: 'saveStudentAccess',
+                        adminToken: currentSession.adminToken,
+                        userId,
+                        accountStatus,
+                        assignedModules
+                    });
+                } else {
+                    const localUsers = getLocalMap(LS_USERS_KEY);
+                    if (localUsers[userId]) {
+                        localUsers[userId].accountStatus = accountStatus;
+                        localUsers[userId].assignedModules = assignedModules;
+                        setLocalMap(LS_USERS_KEY, localUsers);
+                    }
+                }
+                usersMap[userId].accountStatus = accountStatus;
+                usersMap[userId].assignedModules = assignedModules;
+                showToast('Acceso y módulos guardados.', '🛡️');
+            } catch (err) {
+                showToast(err.message || 'No se pudo actualizar el acceso.', '❌');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '💾 Guardar acceso y módulos';
+                }
+            }
         }
 
         async function saveAdminTrainerNotes(userId) {
@@ -2910,9 +3617,50 @@
                     if (timerSeconds <= 0) {
                         stopTimer();
                         playTimerDoneSound();
-                        showToast('¡Tiempo cumplido! Dale un descanso y mucho juego a tu perro.', '⏰');
+                        showToast('¡Tiempo cumplido! Sesión sumada a tu racha.', '⏰');
+                        logTrainingSession(Math.max(1, Math.round(initialTimerSeconds / 60)));
                     }
                 }, 1000);
+            }
+        }
+
+        async function logManualTrainingSession() {
+            const mins = Math.max(1, Math.round(initialTimerSeconds / 60));
+            await logTrainingSession(mins);
+            showToast(`¡Sesión de ${mins} min registrada en tu racha!`, '🔥');
+        }
+
+        async function logTrainingSession(minutes) {
+            if (!currentSession || currentSession.role !== 'student') return;
+            try {
+                if (isCloudDriveActive()) {
+                    const res = await callAppsScript({
+                        action: 'logTrainingSession',
+                        userId: currentSession.userId,
+                        passwordHash: currentSession.passwordHash,
+                        minutes
+                    });
+                    currentSession.trainingStats = res.trainingStats;
+                } else {
+                    const ts = currentSession.trainingStats || { totalMinutes: 0, sessionsCount: 0, currentStreak: 0, trainedDates: [] };
+                    const today = new Date().toISOString().slice(0, 10);
+                    ts.totalMinutes = Number(ts.totalMinutes || 0) + minutes;
+                    ts.sessionsCount = Number(ts.sessionsCount || 0) + 1;
+                    if (!Array.isArray(ts.trainedDates)) ts.trainedDates = [];
+                    if (!ts.trainedDates.includes(today)) ts.trainedDates.push(today);
+                    ts.currentStreak = Math.max(1, ts.trainedDates.length);
+                    currentSession.trainingStats = ts;
+                    const localUsers = getLocalMap(LS_USERS_KEY);
+                    if (localUsers[currentSession.userId]) {
+                        localUsers[currentSession.userId].trainingStats = ts;
+                        setLocalMap(LS_USERS_KEY, localUsers);
+                    }
+                }
+                localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
+                updateStreakUI();
+                if (studentActiveTab === 'dashboard') renderStudentDashboard();
+            } catch (err) {
+                console.warn('No se pudo registrar sesión:', err);
             }
         }
 
