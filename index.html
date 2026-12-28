@@ -75,6 +75,11 @@
 
             <!-- Formularios -->
             <div class="p-6 sm:p-7">
+                <!-- Aviso automático si se abre desde navegador interno de WhatsApp / Instagram -->
+                <div id="inapp-browser-warning" class="hidden mb-4 bg-sky-50 border border-sky-200 rounded-2xl p-3 text-xs text-sky-900 leading-relaxed">
+                    <strong>📱 Tip:</strong> Estás viendo esto dentro de WhatsApp/Instagram. Para usar <strong>Google</strong>, toca <strong>⋮</strong> o <strong>•••</strong> y elige <strong>"Abrir en Safari / Chrome"</strong> (o regístrate manualmente abajo).
+                </div>
+
                 <!-- Formulario: Ingresar Alumno -->
                 <form id="form-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
                     <button type="button" onclick="handleGoogleAuthClick('login')" class="w-full bg-white hover:bg-stone-50 active:scale-[0.99] text-stone-700 border border-stone-300 font-bold text-sm py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2.5">
@@ -105,15 +110,15 @@
                         Entrar a mi rutina 🐾
                     </button>
 
-                    <!-- Aviso resaltado para nuevos alumnos -->
-                    <div onclick="switchAuthTab('register')" role="button" tabindex="0" class="cursor-pointer bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3.5 text-center transition shadow-sm">
-                        <p class="text-xs sm:text-sm text-amber-950 font-bold">
+                    <!-- Aviso resaltado para nuevos alumnos (botón semántico accesible) -->
+                    <button type="button" onclick="switchAuthTab('register')" class="w-full bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3.5 text-center transition shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <span class="block text-xs sm:text-sm text-amber-950 font-bold">
                             ✨ ¿Primera vez aquí?
-                        </p>
-                        <p class="text-xs sm:text-sm font-extrabold text-teal-700 underline mt-0.5">
+                        </span>
+                        <span class="block text-xs sm:text-sm font-extrabold text-teal-700 underline mt-0.5">
                             Da clic en "Soy nuevo" arriba para crear tu cuenta →
-                        </p>
-                    </div>
+                        </span>
+                    </button>
                 </form>
 
                 <!-- Formulario: Registro Alumno -->
@@ -237,7 +242,7 @@
                         </div>
                         <button onclick="openSummaryModal()" class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-stone-900 font-bold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
-                            <span>Preparar reporte para enviar</span>
+                            <span>Compartir mi avance</span>
                         </button>
                         <button onclick="setStudentTab('dashboard')" class="mt-2 w-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs py-2 px-3 rounded-xl transition">
                             📊 Ver mi Dashboard de Progreso
@@ -404,6 +409,9 @@
                     <button onclick="setAdminSection('students')" id="admin-nav-students" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
                         👥 Alumnos registrados
                     </button>
+                    <button onclick="setAdminSection('demos')" id="admin-nav-demos" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                        🎥 Videos Demo
+                    </button>
                     <button onclick="setAdminSection('settings')" id="admin-nav-settings" class="px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
                         ⚙️ Google Drive y Respaldo
                     </button>
@@ -445,7 +453,23 @@
                 </div>
             </section>
 
-            <!-- Sub-sección 3: Configuración Google Drive (Apps Script) y Respaldo -->
+            <!-- Sub-sección 3: Videos Demostrativos de Ejercicios -->
+            <section id="admin-section-demos" class="hidden space-y-4">
+                <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-2">
+                    <h3 class="text-lg font-extrabold text-stone-800">🎥 Videos Demostrativos del Entrenador</h3>
+                    <p class="text-sm text-stone-600">
+                        Pega el enlace de YouTube, Google Drive o MP4 de cada ejercicio para que tus alumnos vean cómo ejecutarlo correctamente antes de grabar su video.
+                    </p>
+                </div>
+                <div id="admin-demos-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div class="flex justify-end">
+                    <button type="button" id="btn-save-demos" onclick="saveAdminDemoVideos()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition shadow-sm">
+                        💾 Guardar videos demostrativos
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sub-sección 4: Configuración Google Drive (Apps Script) y Respaldo -->
             <section id="admin-section-settings" class="hidden space-y-5">
                 <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-4">
                     <h3 class="text-lg font-extrabold text-stone-800">☁️ Conexión directa con tu Google Drive (5 TB) y Google Sheets</h3>
@@ -526,7 +550,7 @@
     </div>
 
     <!-- Modal de Reporte para Enviar al Entrenador -->
-    <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+    <div id="summary-modal" onclick="if (event.target === this) closeSummaryModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-fade-in">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-extrabold text-stone-800 flex items-center gap-2">
@@ -553,7 +577,7 @@
     </div>
 
     <!-- Modal de confirmación para eliminar video de Drive conservando historial -->
-    <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+    <div id="delete-confirm-modal" onclick="if (event.target === this) closeDeleteModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-fade-in">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0">
@@ -627,6 +651,7 @@
         const LS_USERS_KEY = 'viccan_users_v1';
         const LS_SUBMISSIONS_KEY = 'viccan_submissions_v1';
         const LS_SESSION_KEY = 'viccan_session_v1';
+        const LS_DEMO_VIDEOS_KEY = 'viccan_demo_videos_v1';
         const LS_OVERRIDE_SCRIPT_URL = 'viccan_apps_script_url';
         const LS_OVERRIDE_GOOGLE_CLIENT_ID = 'viccan_google_client_id';
 
@@ -790,6 +815,7 @@
         let currentSession = null; // { role: 'student' | 'admin', userId, studentName, dogName, identifier, passwordHash, adminToken }
         let usersMap = {};
         let submissionsMap = {};
+        let demoVideosMap = {};
         let pendingDeleteSubId = null;
 
         let activeCategory = 'Todos';
@@ -828,6 +854,14 @@
         document.addEventListener('DOMContentLoaded', async () => {
             updateStorageIndicators();
             updateTimerDisplay();
+            detectInAppBrowser();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeSummaryModal();
+                    closeDeleteModal();
+                }
+            });
 
             try {
                 const savedSession = localStorage.getItem(LS_SESSION_KEY);
@@ -843,6 +877,14 @@
             showAuthScreen();
         });
 
+        function detectInAppBrowser() {
+            const ua = navigator.userAgent || '';
+            if (/FBAN|FBAV|Instagram|WhatsApp|Line|MicroMessenger|TikTok/i.test(ua)) {
+                const warn = document.getElementById('inapp-browser-warning');
+                if (warn) warn.classList.remove('hidden');
+            }
+        }
+
         function updateStorageIndicators() {
             const active = isCloudDriveActive();
             const pill = document.getElementById('header-storage-pill');
@@ -856,9 +898,44 @@
          * COMUNICACIÓN CON GOOGLE APPS SCRIPT + RESPALDO LOCAL
          * =========================================================================
          */
-        async function callAppsScript(payload) {
+        async function callAppsScript(payload, onProgress = null) {
             const url = getScriptUrl();
             if (!url) throw new Error('APPS_SCRIPT_URL no configurada');
+
+            if (typeof onProgress === 'function') {
+                return new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', url, true);
+                    xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+
+                    xhr.upload.onprogress = (ev) => {
+                        if (ev.lengthComputable && ev.total > 0) {
+                            const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+                            onProgress(pct);
+                        }
+                    };
+
+                    xhr.onload = () => {
+                        try {
+                            if (xhr.status < 200 || xhr.status >= 300) {
+                                reject(new Error(`Error HTTP ${xhr.status}`));
+                                return;
+                            }
+                            const data = JSON.parse(xhr.responseText || '{}');
+                            if (!data.ok) {
+                                reject(new Error(data.error || 'Error en el servidor de Google Drive'));
+                                return;
+                            }
+                            resolve(data);
+                        } catch (err) {
+                            reject(new Error('Respuesta inválida del servidor.'));
+                        }
+                    };
+
+                    xhr.onerror = () => reject(new Error('Error de red al conectar con Google Drive.'));
+                    xhr.send(JSON.stringify(payload));
+                });
+            }
 
             const resp = await fetch(url, {
                 method: 'POST',
@@ -905,10 +982,12 @@
                 (data.submissions || []).forEach(s => { sMap[s.id] = s; });
                 usersMap = uMap;
                 submissionsMap = sMap;
+                demoVideosMap = data.demoVideos || {};
                 return;
             }
             usersMap = getLocalMap(LS_USERS_KEY);
             submissionsMap = getLocalMap(LS_SUBMISSIONS_KEY);
+            demoVideosMap = getLocalMap(LS_DEMO_VIDEOS_KEY);
         }
 
         async function loadStudentSubmissions() {
@@ -921,10 +1000,12 @@
                 const sMap = {};
                 (data.submissions || []).forEach(s => { sMap[s.id] = s; });
                 submissionsMap = sMap;
+                demoVideosMap = data.demoVideos || {};
                 return;
             }
             usersMap = getLocalMap(LS_USERS_KEY);
             submissionsMap = getLocalMap(LS_SUBMISSIONS_KEY);
+            demoVideosMap = getLocalMap(LS_DEMO_VIDEOS_KEY);
         }
 
         /**
@@ -979,6 +1060,7 @@
                         passwordHash
                     });
                     newUser = res.user;
+                    demoVideosMap = res.demoVideos || {};
                 } else {
                     const localUsers = getLocalMap(LS_USERS_KEY);
                     const existing = Object.values(localUsers).find(u => u.identifier === identifier);
@@ -1045,6 +1127,7 @@
                     const sMap = {};
                     (res.submissions || []).forEach(s => { sMap[s.id] = s; });
                     submissionsMap = sMap;
+                    demoVideosMap = res.demoVideos || {};
                 } else {
                     const localUsers = getLocalMap(LS_USERS_KEY);
                     user = Object.values(localUsers).find(u => u.identifier === identifier);
@@ -1115,6 +1198,7 @@
                 const sMap = {};
                 (res.submissions || []).forEach(s => { sMap[s.id] = s; });
                 submissionsMap = sMap;
+                demoVideosMap = res.demoVideos || {};
 
                 currentSession = {
                     role: 'student',
@@ -1200,6 +1284,7 @@
                     (res.submissions || []).forEach(s => { sMap[s.id] = s; });
                     usersMap = uMap;
                     submissionsMap = sMap;
+                    demoVideosMap = res.demoVideos || {};
 
                     currentSession = {
                         role: 'admin',
@@ -1352,9 +1437,7 @@
         function renderStudentDashboard() {
             if (!currentSession) return;
             const container = document.getElementById('student-tab-dashboard');
-            const userSubs = exercises
-                .map(ex => submissionsMap[getSubmissionKey(currentSession.userId, ex.id)])
-                .filter(Boolean);
+            const userSubs = Object.values(submissionsMap).filter(s => s.userId === currentSession.userId);
 
             container.innerHTML = buildClientProgressDashboardHtml(
                 {
@@ -1413,9 +1496,24 @@
             return `${userId}_${exerciseId}`;
         }
 
+        function getExerciseAttempts(userId, exerciseId) {
+            return Object.values(submissionsMap)
+                .filter(s => s.userId === userId && s.exerciseId === exerciseId)
+                .sort((a, b) => {
+                    const numDiff = (a.attemptNumber || 1) - (b.attemptNumber || 1);
+                    if (numDiff !== 0) return numDiff;
+                    return new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0);
+                });
+        }
+
+        function getStudentAttempts(exerciseId) {
+            if (!currentSession) return [];
+            return getExerciseAttempts(currentSession.userId, exerciseId);
+        }
+
         function getStudentSubmission(exerciseId) {
-            if (!currentSession) return null;
-            return submissionsMap[getSubmissionKey(currentSession.userId, exerciseId)] || null;
+            const attempts = getStudentAttempts(exerciseId);
+            return attempts.length ? attempts[attempts.length - 1] : null;
         }
 
         async function saveProfile() {
@@ -1491,8 +1589,8 @@
             const filtered = exercises.filter(ex => {
                 if (activeCategory === 'Todos') return true;
                 if (activeCategory === 'Con Retroalimentación') {
-                    const sub = getStudentSubmission(ex.id);
-                    return Boolean(sub && sub.feedback && sub.feedback.comment);
+                    const attempts = getStudentAttempts(ex.id);
+                    return attempts.some(a => Boolean(a.feedback && a.feedback.comment));
                 }
                 return ex.category === activeCategory;
             });
@@ -1507,13 +1605,56 @@
             }
 
             grid.innerHTML = filtered.map(ex => {
-                const sub = getStudentSubmission(ex.id);
-                const isDone = Boolean(sub && sub.completed);
-                const isDeleted = sub?.videoStatus === 'deleted';
-                const hasVideo = Boolean(sub && sub.videoUrl && !isDeleted);
-                const hasFeedback = Boolean(sub && sub.feedback && sub.feedback.comment);
+                const attempts = getStudentAttempts(ex.id);
+                const videoAttempts = attempts.filter(a => a.videoUrl || a.videoStatus === 'deleted');
+                const latest = attempts.length ? attempts[attempts.length - 1] : null;
+                const latestWithFeedback = [...attempts].reverse().find(a => a.feedback && a.feedback.comment) || null;
+                const isDone = attempts.some(a => Boolean(a.completed));
+                const hasActiveVideo = videoAttempts.some(a => a.videoUrl && a.videoStatus !== 'deleted');
+                const pendingVideo = videoAttempts.some(a => a.videoUrl && a.videoStatus !== 'deleted' && !(a.feedback && a.feedback.comment));
+                const hasFeedback = Boolean(latestWithFeedback);
                 const levelClass = getLevelBadgeClass(ex.level);
-                const ratingMeta = hasFeedback ? getFeedbackRatingMeta(sub.feedback.rating) : null;
+                const ratingMeta = hasFeedback ? getFeedbackRatingMeta(latestWithFeedback.feedback.rating) : null;
+                const demoUrl = demoVideosMap[ex.id] || '';
+                const demoPreviewHtml = (demoUrl && isValidHttpUrl(demoUrl))
+                    ? buildVideoPreviewHtml(demoUrl, `demo-${ex.id}`)
+                    : '';
+
+                const attemptsHistoryHtml = videoAttempts.length > 0 ? `
+                    <details class="bg-white border border-stone-200 rounded-xl p-3 text-xs">
+                        <summary class="cursor-pointer font-bold text-stone-700 flex items-center justify-between">
+                            <span>📚 Historial de intentos (${videoAttempts.length})</span>
+                            <span class="text-teal-700 font-semibold">Ver / ocultar</span>
+                        </summary>
+                        <div class="mt-2.5 space-y-2 border-t border-stone-100 pt-2.5">
+                            ${[...videoAttempts].reverse().map((att, idx) => {
+                                const attNum = att.attemptNumber || (videoAttempts.length - idx);
+                                const attFb = att.feedback && att.feedback.comment;
+                                const attMeta = attFb ? getFeedbackRatingMeta(att.feedback.rating) : null;
+                                return `
+                                    <div class="bg-stone-50 border border-stone-200 rounded-lg p-2.5 space-y-1">
+                                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                            <span class="font-bold text-stone-800">Intento #${attNum}</span>
+                                            <div class="flex items-center gap-2">
+                                                ${att.submittedAt ? `<span class="text-[11px] text-stone-400">${formatDate(att.submittedAt)}</span>` : ''}
+                                                ${att.videoUrl && att.videoStatus !== 'deleted' && isValidHttpUrl(att.videoUrl) ? `
+                                                    <a href="${escapeHtml(att.videoUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-700 hover:underline">Ver video ↗</a>
+                                                ` : `<span class="text-stone-400">Archivado</span>`}
+                                            </div>
+                                        </div>
+                                        ${att.studentNote ? `<p class="text-stone-600">"${escapeHtml(att.studentNote)}"</p>` : ''}
+                                        ${attFb ? `
+                                            <div class="bg-emerald-50 border border-emerald-200 rounded-md p-2 text-emerald-950">
+                                                <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded border ${attMeta.cls} mr-1">${attMeta.label}</span>
+                                                <span>${escapeHtml(att.feedback.comment)}</span>
+                                            </div>
+                                        ` : `<p class="text-[11px] text-amber-700 font-semibold">⏳ Pendiente de revisión</p>`}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </details>
+                ` : '';
 
                 return `
                     <article class="bg-white rounded-2xl border ${isDone ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-stone-200'} shadow-sm hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden">
@@ -1526,13 +1667,13 @@
                                     <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600">
                                         ⏱ ${escapeHtml(ex.duration)}
                                     </span>
-                                    ${hasFeedback ? `
-                                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
-                                            ✓ Revisado
-                                        </span>
-                                    ` : hasVideo ? `
+                                    ${pendingVideo ? `
                                         <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">
                                             ⏳ En revisión
+                                        </span>
+                                    ` : hasFeedback ? `
+                                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+                                            ✓ Revisado
                                         </span>
                                     ` : ''}
                                 </div>
@@ -1554,6 +1695,16 @@
                                     <span class="font-bold text-stone-700">🎒 Necesitas:</span>
                                     <span>${escapeHtml(ex.materials)}</span>
                                 </div>
+
+                                ${demoPreviewHtml ? `
+                                    <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold uppercase tracking-wider text-teal-800">🎬 Ejemplo del Entrenador</span>
+                                            <a href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-teal-700 hover:underline">Abrir enlace ↗</a>
+                                        </div>
+                                        ${demoPreviewHtml}
+                                    </div>
+                                ` : ''}
 
                                 <div>
                                     <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Paso a paso</h4>
@@ -1577,22 +1728,18 @@
                                     </p>
                                 </div>
 
-                                <!-- Bloque de subida directa de video por parte del alumno -->
+                                <!-- Bloque de subida directa de video por parte del alumno (multi-intento) -->
                                 <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2.5">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-xs font-bold uppercase tracking-wider text-stone-600">📤 Subir tu video para revisión</span>
-                                        ${hasVideo && isValidHttpUrl(sub.videoUrl) ? `
-                                            <a href="${escapeHtml(sub.videoUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-teal-700 hover:underline">
-                                                Ver video enviado ↗
+                                        <span class="text-xs font-bold uppercase tracking-wider text-stone-600">
+                                            📤 ${videoAttempts.length > 0 ? `Subir nuevo intento (#${videoAttempts.length + 1})` : 'Subir tu video para revisión'}
+                                        </span>
+                                        ${hasActiveVideo && latest?.videoUrl && latest.videoStatus !== 'deleted' && isValidHttpUrl(latest.videoUrl) ? `
+                                            <a href="${escapeHtml(latest.videoUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-teal-700 hover:underline">
+                                                Último video ↗
                                             </a>
                                         ` : ''}
                                     </div>
-
-                                    ${isDeleted ? `
-                                        <p class="text-xs text-stone-500 bg-white border border-stone-200 rounded-lg px-3 py-2">
-                                            📦 Tu video anterior ya fue revisado y archivado en el historial del entrenador. Puedes subir uno nuevo si deseas otra revisión.
-                                        </p>
-                                    ` : ''}
 
                                     <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 bg-white border-2 border-dashed border-teal-300 hover:border-teal-500 rounded-xl cursor-pointer text-xs sm:text-sm font-semibold text-teal-800 transition">
                                         <span>📁 Elegir video del celular / PC (máx. 35 MB)</span>
@@ -1600,10 +1747,17 @@
                                     </label>
                                     <p id="video-file-info-${ex.id}" class="text-xs text-stone-500 hidden"></p>
 
-                                    <input type="text" id="video-note-${ex.id}" value="${escapeHtml(sub?.studentNote || '')}" placeholder="Nota opcional (ej. ¿cómo sentiste a tu perro?)" class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <input type="text" id="video-note-${ex.id}" placeholder="Nota opcional para este intento (ej. ¿cómo sentiste a tu perro?)" class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+
+                                    <div id="upload-progress-wrap-${ex.id}" class="hidden space-y-1">
+                                        <div class="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                                            <div id="upload-progress-bar-${ex.id}" class="bg-teal-600 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+                                        </div>
+                                        <p id="upload-progress-text-${ex.id}" class="text-[11px] font-semibold text-teal-800 text-right">0%</p>
+                                    </div>
 
                                     <button type="button" id="btn-upload-${ex.id}" onclick="submitExerciseVideo('${ex.id}')" class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-lg transition">
-                                        ${hasVideo ? '⬆️ Reemplazar video y guardar nota' : '⬆️ Subir video a revisión'}
+                                        ${videoAttempts.length > 0 ? `⬆️ Subir intento #${videoAttempts.length + 1}` : '⬆️ Subir video a revisión'}
                                     </button>
 
                                     <div class="pt-1">
@@ -1611,26 +1765,30 @@
                                             ¿Tu video pesa más de 35 MB? Pegar enlace externo
                                         </button>
                                         <div id="external-url-box-${ex.id}" class="hidden mt-2">
-                                            <input type="url" id="video-url-${ex.id}" value="${sub?.videoStatus === 'external' ? escapeHtml(sub?.videoUrl || '') : ''}" placeholder="https://drive.google.com/... o YouTube" class="w-full px-3 py-2 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                            <input type="url" id="video-url-${ex.id}" placeholder="https://drive.google.com/... o YouTube" class="w-full px-3 py-2 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Retroalimentación del Entrenador -->
+                                <!-- Última Retroalimentación del Entrenador -->
                                 ${hasFeedback ? `
                                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
-                                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">💬 Retroalimentación del Entrenador</span>
+                                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                                                💬 Retroalimentación (Intento #${latestWithFeedback.attemptNumber || 1})
+                                            </span>
                                             <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${ratingMeta.cls}">
                                                 ${ratingMeta.label}
                                             </span>
                                         </div>
-                                        <p class="text-sm text-stone-800 leading-relaxed whitespace-pre-line">${escapeHtml(sub.feedback.comment)}</p>
+                                        <p class="text-sm text-stone-800 leading-relaxed whitespace-pre-line">${escapeHtml(latestWithFeedback.feedback.comment)}</p>
                                         <p class="text-[11px] text-emerald-700/80">
-                                            Revisado el ${formatDate(sub.feedback.updatedAt)}
+                                            Revisado el ${formatDate(latestWithFeedback.feedback.updatedAt)}
                                         </p>
                                     </div>
                                 ` : ''}
+
+                                ${attemptsHistoryHtml}
                             </div>
 
                             <div class="pt-2">
@@ -1707,11 +1865,17 @@
             }
 
             const btn = document.getElementById(`btn-upload-${exerciseId}`);
+            const progressWrap = document.getElementById(`upload-progress-wrap-${exerciseId}`);
+            const progressBar = document.getElementById(`upload-progress-bar-${exerciseId}`);
+            const progressText = document.getElementById(`upload-progress-text-${exerciseId}`);
+
             const ex = exercises.find(item => item.id === exerciseId);
-            const subId = getSubmissionKey(currentSession.userId, exerciseId);
+            const existingAttempts = getStudentAttempts(exerciseId);
+            const nextAttemptNumber = existingAttempts.length + 1;
+            const subId = `${currentSession.userId}_${exerciseId}_${Date.now()}`;
 
             btn.disabled = true;
-            btn.textContent = file ? '⏳ Subiendo video a Drive (no cierres)...' : '⏳ Guardando enlace...';
+            btn.textContent = file ? '⏳ Preparando video...' : '⏳ Guardando enlace...';
 
             try {
                 if (isCloudDriveActive()) {
@@ -1729,21 +1893,26 @@
                         payload.fileName = file.name;
                         payload.mimeType = file.type || 'video/mp4';
                         payload.base64Data = await readFileAsBase64(file);
+                        if (progressWrap) progressWrap.classList.remove('hidden');
+                        btn.textContent = '⏳ Subiendo a Google Drive...';
                     } else {
                         payload.externalUrl = urlInput;
                     }
 
-                    const res = await callAppsScript(payload);
-                    submissionsMap[subId] = res.submission;
+                    const res = await callAppsScript(payload, file ? (pct) => {
+                        if (progressBar) progressBar.style.width = `${pct}%`;
+                        if (progressText) {
+                            progressText.textContent = pct >= 100
+                                ? '100% · Guardando en Google Drive...'
+                                : `Subiendo... ${pct}%`;
+                        }
+                    } : null);
+
+                    submissionsMap[res.submission.id] = res.submission;
                 } else {
-                    // Modo local de demostración (guarda metadata o ObjectURL temporal en sesión)
-                    const existing = submissionsMap[subId] || {};
                     let localUrl = urlInput;
-                    if (file) {
-                        localUrl = URL.createObjectURL(file);
-                    }
+                    if (file) localUrl = URL.createObjectURL(file);
                     const subObj = {
-                        ...existing,
                         id: subId,
                         userId: currentSession.userId,
                         studentName: currentSession.studentName,
@@ -1756,7 +1925,9 @@
                         videoStatus: file ? 'active' : 'external',
                         studentNote: noteInput,
                         submittedAt: new Date().toISOString(),
-                        deletedAt: ''
+                        deletedAt: '',
+                        attemptNumber: nextAttemptNumber,
+                        feedback: null
                     };
                     submissionsMap[subId] = subObj;
                     setLocalMap(LS_SUBMISSIONS_KEY, submissionsMap);
@@ -1764,10 +1935,11 @@
 
                 renderExercises();
                 updateProgressUI();
-                showToast('¡Video guardado correctamente para revisión!', '🎥');
+                showToast(`¡Intento #${nextAttemptNumber} guardado para revisión!`, '🎥');
             } catch (err) {
                 console.error(err);
                 showToast(err.message || 'No se pudo subir el video.', '❌');
+                if (progressWrap) progressWrap.classList.add('hidden');
                 btn.disabled = false;
                 btn.textContent = '⬆️ Subir video a revisión';
             }
@@ -1776,17 +1948,8 @@
         async function toggleComplete(exerciseId) {
             if (!currentSession) return;
             const ex = exercises.find(item => item.id === exerciseId);
-            const subId = getSubmissionKey(currentSession.userId, exerciseId);
-            const existing = submissionsMap[subId] || {
-                id: subId,
-                userId: currentSession.userId,
-                studentName: currentSession.studentName,
-                dogName: currentSession.dogName,
-                exerciseId: ex.id,
-                exerciseTitle: ex.title,
-                category: ex.category
-            };
-            const nextDone = !existing.completed;
+            const attempts = getStudentAttempts(exerciseId);
+            const nextDone = !attempts.some(a => Boolean(a.completed));
 
             try {
                 if (isCloudDriveActive()) {
@@ -1799,13 +1962,32 @@
                         category: ex.category,
                         completed: nextDone
                     });
-                    submissionsMap[subId] = res.submission;
+                    (res.updated || []).forEach(s => {
+                        submissionsMap[s.id] = s;
+                    });
                 } else {
-                    existing.completed = nextDone;
-                    existing.studentName = currentSession.studentName;
-                    existing.dogName = currentSession.dogName;
-                    if (nextDone && !existing.submittedAt) existing.submittedAt = new Date().toISOString();
-                    submissionsMap[subId] = existing;
+                    if (attempts.length === 0) {
+                        const subId = `${currentSession.userId}_${exerciseId}_${Date.now()}`;
+                        submissionsMap[subId] = {
+                            id: subId,
+                            userId: currentSession.userId,
+                            studentName: currentSession.studentName,
+                            dogName: currentSession.dogName,
+                            exerciseId: ex.id,
+                            exerciseTitle: ex.title,
+                            category: ex.category,
+                            completed: nextDone,
+                            submittedAt: nextDone ? new Date().toISOString() : '',
+                            attemptNumber: 1,
+                            feedback: null
+                        };
+                    } else if (nextDone) {
+                        const latest = attempts[attempts.length - 1];
+                        latest.completed = true;
+                        if (!latest.submittedAt) latest.submittedAt = new Date().toISOString();
+                    } else {
+                        attempts.forEach(a => { a.completed = false; });
+                    }
                     setLocalMap(LS_SUBMISSIONS_KEY, submissionsMap);
                 }
 
@@ -1821,10 +2003,7 @@
             const total = exercises.length;
             let done = 0;
             if (currentSession) {
-                done = exercises.filter(ex => {
-                    const sub = getStudentSubmission(ex.id);
-                    return Boolean(sub && sub.completed);
-                }).length;
+                done = exercises.filter(ex => getStudentAttempts(ex.id).some(a => Boolean(a.completed))).length;
             }
             const percent = Math.round((done / total) * 100);
             document.getElementById('progress-text').textContent = `${done} / ${total}`;
@@ -1833,36 +2012,33 @@
 
         async function resetProgress() {
             if (!currentSession || currentSession.role !== 'student') return;
-            let changed = false;
-            for (const ex of exercises) {
-                const subId = getSubmissionKey(currentSession.userId, ex.id);
-                const sub = submissionsMap[subId];
-                if (sub && sub.completed) {
-                    if (isCloudDriveActive()) {
-                        const res = await callAppsScript({
-                            action: 'toggleComplete',
-                            userId: currentSession.userId,
-                            passwordHash: currentSession.passwordHash,
-                            exerciseId: ex.id,
-                            exerciseTitle: ex.title,
-                            category: ex.category,
-                            completed: false
-                        });
-                        submissionsMap[subId] = res.submission;
-                    } else {
-                        sub.completed = false;
-                        setLocalMap(LS_SUBMISSIONS_KEY, submissionsMap);
-                    }
-                    changed = true;
-                }
-            }
-            if (!changed) {
+            const userSubs = Object.values(submissionsMap).filter(s => s.userId === currentSession.userId);
+            if (!userSubs.some(s => s.completed)) {
                 showToast('Aún no hay ejercicios marcados.', 'ℹ️');
                 return;
             }
-            renderExercises();
-            updateProgressUI();
-            showToast('Lista reiniciada. ¡Listos para una nueva sesión!', '🔄');
+
+            try {
+                if (isCloudDriveActive()) {
+                    const res = await callAppsScript({
+                        action: 'resetStudentProgress',
+                        userId: currentSession.userId,
+                        passwordHash: currentSession.passwordHash
+                    });
+                    (res.submissions || []).forEach(s => {
+                        submissionsMap[s.id] = s;
+                    });
+                } else {
+                    userSubs.forEach(s => { s.completed = false; });
+                    setLocalMap(LS_SUBMISSIONS_KEY, submissionsMap);
+                }
+
+                renderExercises();
+                updateProgressUI();
+                showToast('Lista reiniciada. ¡Listos para una nueva sesión!', '🔄');
+            } catch (err) {
+                showToast(err.message || 'No se pudo reiniciar la lista.', '⚠️');
+            }
         }
 
         /**
@@ -1886,6 +2062,8 @@
                 renderAdminVideos();
             } else if (adminCurrentSection === 'students') {
                 renderAdminStudents();
+            } else if (adminCurrentSection === 'demos') {
+                renderAdminDemos();
             } else if (adminCurrentSection === 'settings') {
                 renderAdminSettings();
             }
@@ -1893,9 +2071,10 @@
 
         function setAdminSection(sec) {
             adminCurrentSection = sec;
-            ['videos', 'students', 'settings'].forEach(name => {
+            ['videos', 'students', 'demos', 'settings'].forEach(name => {
                 const btn = document.getElementById(`admin-nav-${name}`);
                 const panel = document.getElementById(`admin-section-${name}`);
+                if (!btn || !panel) return;
                 if (name === sec) {
                     btn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-stone-900 text-white transition';
                     panel.classList.remove('hidden');
@@ -1905,6 +2084,62 @@
                 }
             });
             renderAdminDashboard();
+        }
+
+        function renderAdminDemos() {
+            const container = document.getElementById('admin-demos-list');
+            if (!container) return;
+            container.innerHTML = exercises.map(ex => {
+                const currentUrl = demoVideosMap[ex.id] || '';
+                return `
+                    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">${escapeHtml(ex.category)}</span>
+                            ${currentUrl && isValidHttpUrl(currentUrl) ? `<a href="${escapeHtml(currentUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-teal-700 hover:underline">Probar enlace ↗</a>` : ''}
+                        </div>
+                        <p class="font-extrabold text-stone-800 text-sm">${escapeHtml(ex.title)}</p>
+                        <input type="url" id="demo-input-${ex.id}" value="${escapeHtml(currentUrl)}" placeholder="Pega URL de YouTube o Google Drive..." class="w-full px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function saveAdminDemoVideos() {
+            const btn = document.getElementById('btn-save-demos');
+            const updated = {};
+            for (const ex of exercises) {
+                const val = (document.getElementById(`demo-input-${ex.id}`)?.value || '').trim();
+                if (val) {
+                    if (!isValidHttpUrl(val)) {
+                        showToast(`Enlace inválido en "${ex.title}". Debe iniciar con https:// o http://`, '⚠️');
+                        return;
+                    }
+                    updated[ex.id] = val;
+                }
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+            try {
+                if (isCloudDriveActive()) {
+                    const res = await callAppsScript({
+                        action: 'saveExerciseDemos',
+                        adminToken: currentSession.adminToken,
+                        demoVideos: updated
+                    });
+                    demoVideosMap = res.demoVideos || updated;
+                } else {
+                    demoVideosMap = updated;
+                    setLocalMap(LS_DEMO_VIDEOS_KEY, demoVideosMap);
+                }
+                renderAdminDemos();
+                showToast('Videos demostrativos guardados para todos tus alumnos.', '🎬');
+            } catch (err) {
+                showToast(err.message || 'No se pudieron guardar los videos demo.', '❌');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Guardar videos demostrativos';
+            }
         }
 
         function setAdminVideoFilter(filter) {
@@ -1985,6 +2220,9 @@
                                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
                                     <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${hasFeedback ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                                         ${hasFeedback ? '✅ Revisado' : '⏳ Pendiente de revisión'}
+                                    </span>
+                                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-800 text-white">
+                                        Intento #${escapeHtml(sub.attemptNumber || 1)}
                                     </span>
                                     ${getDriveStatusBadge(sub)}
                                     <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700">
@@ -2250,7 +2488,9 @@
 
             listEl.innerHTML = students.map(u => {
                 const userSubs = Object.values(submissionsMap).filter(s => s.userId === u.id);
-                const completedCount = userSubs.filter(s => s.completed).length;
+                const completedCount = exercises.filter(ex =>
+                    userSubs.some(s => s.exerciseId === ex.id && s.completed)
+                ).length;
                 const pct = Math.round((completedCount / exercises.length) * 100);
                 const videosCount = userSubs.filter(s => s.videoUrl && s.videoStatus !== 'deleted').length;
                 const reviewedCount = userSubs.filter(s => s.feedback && s.feedback.comment).length;
@@ -2302,15 +2542,15 @@
 
         function buildClientProgressDashboardHtml(userObj, userSubs, options = {}) {
             const isAdminView = Boolean(options.isAdminView);
-            const subByExercise = {};
-            (userSubs || []).forEach(s => { subByExercise[s.exerciseId] = s; });
+            const allUserSubs = [...(userSubs || [])].sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0));
 
             const total = exercises.length;
-            const completedList = exercises.filter(ex => Boolean(subByExercise[ex.id]?.completed));
+            const completedList = exercises.filter(ex =>
+                allUserSubs.some(s => s.exerciseId === ex.id && Boolean(s.completed))
+            );
             const completedCount = completedList.length;
             const pct = Math.round((completedCount / total) * 100);
 
-            const allUserSubs = Object.values(subByExercise);
             const totalVideosSent = allUserSubs.filter(s => s.videoUrl || s.videoStatus === 'deleted').length;
             const reviewedSubs = allUserSubs.filter(s => s.feedback && s.feedback.comment);
             const pendingReview = allUserSubs.filter(s => s.videoUrl && s.videoStatus !== 'deleted' && !(s.feedback && s.feedback.comment));
@@ -2336,7 +2576,9 @@
 
             const categoryCardsHtml = categories.map(cat => {
                 const catExercises = exercises.filter(ex => ex.category === cat.name);
-                const catDone = catExercises.filter(ex => Boolean(subByExercise[ex.id]?.completed)).length;
+                const catDone = catExercises.filter(ex =>
+                    allUserSubs.some(s => s.exerciseId === ex.id && Boolean(s.completed))
+                ).length;
                 const catPct = Math.round((catDone / catExercises.length) * 100);
                 return `
                     <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2">
@@ -2352,40 +2594,58 @@
             }).join('');
 
             const timelineRowsHtml = exercises.map(ex => {
-                const sub = subByExercise[ex.id];
-                const isDone = Boolean(sub?.completed);
-                const hasFb = Boolean(sub?.feedback?.comment);
-                const ratingMeta = hasFb ? getFeedbackRatingMeta(sub.feedback.rating) : null;
+                const attempts = allUserSubs.filter(s => s.exerciseId === ex.id);
+                const isDone = attempts.some(a => Boolean(a.completed));
+                const latestWithFb = [...attempts].reverse().find(a => a.feedback && a.feedback.comment) || null;
+                const latest = attempts.length ? attempts[attempts.length - 1] : null;
+                const ratingMeta = latestWithFb ? getFeedbackRatingMeta(latestWithFb.feedback.rating) : null;
+
                 let statusBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-stone-100 text-stone-500">Pendiente</span>';
-                if (hasFb) {
+                if (latestWithFb) {
                     statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${ratingMeta.cls}">${ratingMeta.label}</span>`;
-                } else if (sub?.videoUrl && sub.videoStatus !== 'deleted') {
+                } else if (attempts.some(a => a.videoUrl && a.videoStatus !== 'deleted')) {
                     statusBadge = '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">⏳ En revisión</span>';
                 } else if (isDone) {
                     statusBadge = '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">✓ Completado</span>';
                 }
 
+                const videoAttempts = attempts.filter(a => a.videoUrl || a.videoStatus === 'deleted');
                 return `
                     <div class="border border-stone-200 rounded-xl p-3.5 bg-white space-y-2">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p class="text-sm font-bold text-stone-800">${isDone ? '✅' : '○'} ${escapeHtml(ex.title)}</p>
-                                <p class="text-xs text-stone-400">${escapeHtml(ex.category)} · ${escapeHtml(ex.level)}</p>
+                                <p class="text-xs text-stone-400">${escapeHtml(ex.category)} · ${escapeHtml(ex.level)} ${videoAttempts.length > 0 ? `· ${videoAttempts.length} intento(s)` : ''}</p>
                             </div>
                             <div class="flex items-center gap-2">
                                 ${statusBadge}
-                                ${sub?.submittedAt ? `<span class="text-[11px] text-stone-400">${formatDate(sub.submittedAt)}</span>` : ''}
+                                ${latest?.submittedAt ? `<span class="text-[11px] text-stone-400">${formatDate(latest.submittedAt)}</span>` : ''}
                             </div>
                         </div>
-                        ${sub?.studentNote ? `<p class="text-xs text-stone-600 bg-stone-50 rounded-lg px-3 py-1.5">Nota del alumno: "${escapeHtml(sub.studentNote)}"</p>` : ''}
-                        ${hasFb ? `
+                        ${latest?.studentNote ? `<p class="text-xs text-stone-600 bg-stone-50 rounded-lg px-3 py-1.5">Última nota: "${escapeHtml(latest.studentNote)}"</p>` : ''}
+                        ${latestWithFb ? `
                             <div class="text-xs text-emerald-950 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-                                <span class="font-bold">💬 Entrenador:</span> ${escapeHtml(sub.feedback.comment)}
+                                <span class="font-bold">💬 Entrenador (Intento #${latestWithFb.attemptNumber || 1}):</span> ${escapeHtml(latestWithFb.feedback.comment)}
                             </div>
                         ` : ''}
                     </div>
                 `;
             }).join('');
+
+            const privateNotesBlock = isAdminView ? `
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="font-extrabold text-amber-950 text-base">🔒 Notas privadas del entrenador (solo tú las ves)</h4>
+                        <span class="text-xs text-amber-800">No visible para el alumno</span>
+                    </div>
+                    <textarea id="trainer-private-notes-${escapeHtml(userObj.id)}" rows="3" placeholder="Anota antecedentes del perro, sensibilidad, premios que funcionan, objetivo o seguimiento..." class="w-full p-3 text-sm bg-white border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">${escapeHtml(userObj.trainerNotes || '')}</textarea>
+                    <div class="flex justify-end">
+                        <button type="button" id="btn-save-notes-${escapeHtml(userObj.id)}" onclick="saveAdminTrainerNotes('${escapeHtml(userObj.id)}')" class="bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition">
+                            💾 Guardar nota privada
+                        </button>
+                    </div>
+                </div>
+            ` : '';
 
             return `
                 ${isAdminView ? `
@@ -2477,7 +2737,45 @@
                         ${timelineRowsHtml}
                     </div>
                 </div>
+                ${privateNotesBlock}
             `;
+        }
+
+        async function saveAdminTrainerNotes(userId) {
+            const input = document.getElementById(`trainer-private-notes-${userId}`);
+            const btn = document.getElementById(`btn-save-notes-${userId}`);
+            if (!input || !usersMap[userId]) return;
+            const trainerNotes = input.value;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Guardando...';
+            }
+            try {
+                if (isCloudDriveActive()) {
+                    await callAppsScript({
+                        action: 'saveTrainerNotes',
+                        adminToken: currentSession.adminToken,
+                        userId,
+                        trainerNotes
+                    });
+                } else {
+                    const localUsers = getLocalMap(LS_USERS_KEY);
+                    if (localUsers[userId]) {
+                        localUsers[userId].trainerNotes = trainerNotes;
+                        setLocalMap(LS_USERS_KEY, localUsers);
+                    }
+                }
+                usersMap[userId].trainerNotes = trainerNotes;
+                showToast('Nota privada guardada.', '🔒');
+            } catch (err) {
+                showToast(err.message || 'No se pudo guardar la nota.', '❌');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '💾 Guardar nota privada';
+                }
+            }
         }
 
         function filterVideosByStudent(userId) {
@@ -2611,10 +2909,32 @@
                     updateTimerDisplay();
                     if (timerSeconds <= 0) {
                         stopTimer();
+                        playTimerDoneSound();
                         showToast('¡Tiempo cumplido! Dale un descanso y mucho juego a tu perro.', '⏰');
                     }
                 }, 1000);
             }
+        }
+
+        function playTimerDoneSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                [523.25, 659.25, 783.99].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.14 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.14);
+                    osc.stop(ctx.currentTime + i * 0.14 + 0.38);
+                });
+            } catch (e) {}
         }
 
         function stopTimer() {
@@ -2654,10 +2974,9 @@
             const dog = document.getElementById('dog-name').value.trim() || currentSession?.dogName || 'mi perro';
             const today = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
 
-            const doneList = exercises.filter(ex => {
-                const sub = getStudentSubmission(ex.id);
-                return Boolean(sub && sub.completed);
-            });
+            const doneList = exercises.filter(ex =>
+                getStudentAttempts(ex.id).some(a => Boolean(a.completed))
+            );
 
             let text = `🐾 *VíCCAN - Reporte de Entrenamiento en Casa* (${today})\n`;
             text += `👤 Alumno: ${student} | 🐶 Perro: ${dog}\n\n`;
